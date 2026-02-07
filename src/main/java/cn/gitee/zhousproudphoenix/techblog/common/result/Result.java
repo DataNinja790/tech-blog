@@ -39,6 +39,4 @@ public class Result<T> {
         result.code = code;
         return result;
     }
-
-
 }

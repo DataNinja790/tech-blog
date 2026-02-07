@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.gitee.zhousproudphoenix.techblog.blog.mapper.UserMapper">
+
+    <select id="selectByNickname" resultType="cn.gitee.zhousproudphoenix.techblog.blog.entity.UserEntity">
+        select id, avatar, password, role from user where nickname = #{nickname} and login_type = #{loginType}
+    </select>
+</mapper>

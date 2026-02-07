@@ -3,8 +3,11 @@ package cn.gitee.zhousproudphoenix.techblog.blog.entity;
 import lombok.Data;
 import java.time.LocalDateTime;
 
+/**
+ * 用户表
+ */
 @Data
-public class BlogUserEntity {
+public class UserEntity {
 
     private Integer id;
     private String nickname;

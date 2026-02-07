@@ -5,10 +5,10 @@ import lombok.Data;
 @Data
 public class LoginVO {
 
-    private String nickname;
-    private String avatar;
-    private String role;
-    private String jwt;
+    private String nickname; // 昵称
+    private String avatar; // 头像
+    private String role; // 权限
+    private String jwt; // 令牌
 
 
 }

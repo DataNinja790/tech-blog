@@ -4,8 +4,11 @@ import cn.gitee.zhousproudphoenix.techblog.common.result.Result;
 import cn.gitee.zhousproudphoenix.techblog.common.utils.FileNamingUtils;
 import cn.xuyanwu.spring.file.storage.FileInfo;
 import cn.xuyanwu.spring.file.storage.FileStorageService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -13,6 +16,7 @@ import static cn.gitee.zhousproudphoenix.techblog.common.constant.ResultCodeCons
 import static cn.gitee.zhousproudphoenix.techblog.common.constant.UploadConstant.UPLOAD_FAIL;
 
 @RestController
+@Slf4j
 public class UploadController {
 
     @Autowired
@@ -21,8 +25,9 @@ public class UploadController {
     /**
      * 上传文件，成功返回文件 url
      */
-    @PostMapping("/upload")
-    public Result<String> upload(MultipartFile file) {
+    @PostMapping("/user/upload")
+    public Result<String> upload(@RequestParam("import") MultipartFile file) {
+        log.info("文件上传：{}", file.getOriginalFilename());
         String fileName = FileNamingUtils.generateUniqueFileName();
         FileInfo fileInfo = fileStorageService.of(file)
                 .setPath(fileName) // 保存到相对路径下
