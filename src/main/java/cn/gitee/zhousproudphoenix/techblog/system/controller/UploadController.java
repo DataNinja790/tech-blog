@@ -26,7 +26,7 @@ public class UploadController {
      * 上传文件，成功返回文件 url
      */
     @PostMapping("/user/upload")
-    public Result<String> upload(@RequestParam("import") MultipartFile file) {
+    public Result<String> upload(@RequestParam MultipartFile file) {
         log.info("文件上传：{}", file.getOriginalFilename());
         String fileName = FileNamingUtils.generateUniqueFileName();
         FileInfo fileInfo = fileStorageService.of(file)

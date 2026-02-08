@@ -1,6 +1,7 @@
 package cn.gitee.zhousproudphoenix.techblog.blog.mapper;
 
 import cn.gitee.zhousproudphoenix.techblog.blog.entity.PostEntity;
+import cn.gitee.zhousproudphoenix.techblog.blog.vo.PostVO;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
 
@@ -26,4 +27,12 @@ public interface PostMapper {
      * @param postEntity
      */
     int updatePost(PostEntity postEntity);
+
+    /**
+     * 查询文章内容
+     * @param id
+     * @return 标题，文章内容
+     */
+    @Select("select title, content, status from post where id = #{id}")
+    PostVO getPost(Integer id);
 }
