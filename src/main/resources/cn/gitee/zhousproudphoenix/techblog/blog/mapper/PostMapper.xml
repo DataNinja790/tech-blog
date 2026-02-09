@@ -32,7 +32,7 @@
             <if test="content != null">content = #{content},</if>
             <if test="status != null">status = #{status},</if>
             <if test="publishedTime != null">published_time = #{publishedTime},</if>
-            <if test="updateTime != null">create_time = #{updateTime}</if>
+            <if test="updateTime != null">update_time = #{updateTime}</if>
         </trim>
         where id = #{id}
     </update>
