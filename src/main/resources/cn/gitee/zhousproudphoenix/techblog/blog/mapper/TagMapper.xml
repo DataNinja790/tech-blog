@@ -4,4 +4,21 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="cn.gitee.zhousproudphoenix.techblog.blog.mapper.TagMapper">
 
+    <update id="updateDecrementPostCount">
+        update tag
+        set post_count = post_count - 1
+        where id in
+              <foreach collection="tags" item="id" open="(" separator="," close=")">
+                  #{id}
+              </foreach>
+    </update>
+
+    <update id="updateIncrementPostCount">
+        update tag
+        set post_count = post_count + 1
+        where id in
+        <foreach collection="tags" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
 </mapper>

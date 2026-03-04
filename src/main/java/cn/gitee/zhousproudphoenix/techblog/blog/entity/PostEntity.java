@@ -12,7 +12,8 @@ public class PostEntity {
     Integer id;
     String title;
     String content;
-    Integer status;
+    private Integer originalId;
+    Integer status = 0; // 默认是草稿
     LocalDateTime publishedTime;
     LocalDateTime createTime;
     LocalDateTime updateTime;

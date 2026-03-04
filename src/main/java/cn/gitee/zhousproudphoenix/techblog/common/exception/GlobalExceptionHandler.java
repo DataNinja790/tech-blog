@@ -4,8 +4,8 @@ import cn.gitee.zhousproudphoenix.techblog.common.result.Result;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-import static cn.gitee.zhousproudphoenix.techblog.common.constant.ResultCodeConstant.ERROR;
-import static cn.gitee.zhousproudphoenix.techblog.common.constant.ResultCodeConstant.UNAUTHORIZED;
+import static cn.gitee.zhousproudphoenix.techblog.common.constant.CommonConstant.SYS_EXCEPTION_RETRY_TIP;
+import static cn.gitee.zhousproudphoenix.techblog.common.constant.ResultCodeConstant.*;
 
 /**
  * 全局异常处理类
@@ -30,8 +30,15 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(BusinessException.class)
     public Result businessException(BusinessException e) {
-        return Result.error(ERROR, e.getMessage());
+        return Result.error(BAD_REQUEST, e.getMessage());
     }
 
+    /**
+     * 捕获未知的异常
+     * @param e
+     * @return
+     */
+    @ExceptionHandler(Exception.class)
+    public Result exception(Exception e) { return Result.error(ERROR, SYS_EXCEPTION_RETRY_TIP); }
 
 }

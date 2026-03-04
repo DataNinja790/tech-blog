@@ -1,13 +1,15 @@
 package cn.gitee.zhousproudphoenix.techblog.blog.service;
 
-import cn.gitee.zhousproudphoenix.techblog.blog.vo.TagVO;
-
-import java.util.List;
+import cn.gitee.zhousproudphoenix.techblog.blog.dto.LoginAdminDTO;
+import cn.gitee.zhousproudphoenix.techblog.blog.vo.UserVO;
+import cn.gitee.zhousproudphoenix.techblog.common.exception.LoginFailedException;
 
 public interface UserService {
     /**
-     * 查询所有标签和文章数量
-     * @return
+     * 管理员登录
+     * @param loginAdminDTO
+     * @return 昵称，头像，权限
+     * @throws LoginFailedException
      */
-    List<TagVO> listAllTags();
+    UserVO adminLogin(LoginAdminDTO loginAdminDTO) throws LoginFailedException;
 }

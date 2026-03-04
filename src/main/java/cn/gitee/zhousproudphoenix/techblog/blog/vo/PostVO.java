@@ -5,8 +5,9 @@ import lombok.Data;
 @Data
 public class PostVO {
 
+    private Integer id;
     private String title;
     private String content;
-    private Integer status;
+    private Integer originalId;
 
 }

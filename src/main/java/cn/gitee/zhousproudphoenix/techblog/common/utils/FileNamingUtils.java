@@ -2,6 +2,7 @@ package cn.gitee.zhousproudphoenix.techblog.common.utils;
 
 import java.time.LocalDate;
 import java.util.UUID;
+import static cn.gitee.zhousproudphoenix.techblog.common.constant.UploadConstant.PATH_SEPARATOR;
 
 public class FileNamingUtils {
 
@@ -11,9 +12,9 @@ public class FileNamingUtils {
      */
     public static String generateUniqueFileName() {
         LocalDate nowData = LocalDate.now();
-        return nowData.getYear() + "/" +
-                nowData.getMonthValue() + "/" +
-                nowData.getDayOfMonth() + '/' +
+        return nowData.getYear() + PATH_SEPARATOR +
+                nowData.getMonthValue() + PATH_SEPARATOR +
+                nowData.getDayOfMonth() + PATH_SEPARATOR +
                 UUID.randomUUID().toString().replace("-", "");
     }
 

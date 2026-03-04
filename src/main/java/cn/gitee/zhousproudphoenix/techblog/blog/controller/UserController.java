@@ -1,6 +1,6 @@
 package cn.gitee.zhousproudphoenix.techblog.blog.controller;
 
-import cn.gitee.zhousproudphoenix.techblog.blog.service.UserService;
+import cn.gitee.zhousproudphoenix.techblog.blog.service.TagService;
 import cn.gitee.zhousproudphoenix.techblog.blog.vo.TagVO;
 import cn.gitee.zhousproudphoenix.techblog.common.result.Result;
 import lombok.extern.slf4j.Slf4j;
@@ -17,7 +17,7 @@ import java.util.List;
 public class UserController {
 
     @Autowired
-    private UserService userService;
+    private TagService tagService;
 
     /**
      * 查询所有标签和文章数量
@@ -26,7 +26,7 @@ public class UserController {
     @GetMapping("/tag/list")
     public Result<List<TagVO>> listAllTags() {
         log.info("查询所有标签");
-        return Result.success(userService.listAllTags());
+        return Result.success(tagService.listAllTags());
     }
 
 }

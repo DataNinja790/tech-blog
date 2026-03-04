@@ -4,7 +4,7 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="cn.gitee.zhousproudphoenix.techblog.blog.mapper.PostMapper">
 
-    <insert id="savePost" useGeneratedKeys="true" keyProperty="id">
+    <insert id="insertPost" useGeneratedKeys="true" keyProperty="id">
         insert into post
             <trim prefix="(" suffix=")" suffixOverrides=",">
                 <if test="title != null">title,</if>
@@ -36,4 +36,20 @@
         </trim>
         where id = #{id}
     </update>
+
+    <select id="selectByTitleAndTags" resultType="cn.gitee.zhousproudphoenix.techblog.blog.vo.PostVO">
+        select id, title, content, original_id
+        from
+            post
+        <where>
+            <if test='title != null and title.trim() != ""'>
+                title like concat('%', #{title}, '%')
+            </if>
+            <if test="tagIds != null">
+                and id in (select post_id from post_tags where tag_id in <foreach collection="tagIds" item="id" open="(" separator="," close=")">#{id}</foreach>)
+            </if>
+            and status = 1
+        </where>
+    </select>
+
 </mapper>

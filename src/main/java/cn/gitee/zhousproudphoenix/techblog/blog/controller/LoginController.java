@@ -1,8 +1,8 @@
 package cn.gitee.zhousproudphoenix.techblog.blog.controller;
 
 import cn.gitee.zhousproudphoenix.techblog.blog.dto.LoginAdminDTO;
-import cn.gitee.zhousproudphoenix.techblog.blog.service.LoginService;
-import cn.gitee.zhousproudphoenix.techblog.blog.vo.LoginVO;
+import cn.gitee.zhousproudphoenix.techblog.blog.service.UserService;
+import cn.gitee.zhousproudphoenix.techblog.blog.vo.UserVO;
 import cn.gitee.zhousproudphoenix.techblog.common.exception.LoginFailedException;
 import cn.gitee.zhousproudphoenix.techblog.common.result.Result;
 import lombok.extern.slf4j.Slf4j;
@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 @Slf4j
 public class LoginController {
     @Autowired
-    private LoginService loginService;
+    private UserService userService;
 
     /**
      * 管理员用户登录
@@ -25,8 +25,8 @@ public class LoginController {
      * @return 昵称，头像，权限
      */
     @PostMapping("/admin")
-    public Result<LoginVO> loginAdmin(@RequestBody LoginAdminDTO loginAdminDTO) throws LoginFailedException {
+    public Result<UserVO> loginAdmin(@RequestBody LoginAdminDTO loginAdminDTO) {
         log.info("管理员登录：{}", loginAdminDTO);
-        return Result.success(loginService.loginAdmin(loginAdminDTO));
+        return Result.success(userService.adminLogin(loginAdminDTO));
     }
 }
