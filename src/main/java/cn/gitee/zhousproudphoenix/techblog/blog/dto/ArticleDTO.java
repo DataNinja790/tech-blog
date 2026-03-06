@@ -2,10 +2,10 @@ package cn.gitee.zhousproudphoenix.techblog.blog.dto;
 
 import lombok.Data;
 import java.util.List;
-import static cn.gitee.zhousproudphoenix.techblog.common.constant.PostConstant.ARTICLE_STATUS_UNPUBLISHED;
+import static cn.gitee.zhousproudphoenix.techblog.common.constant.ArticleConstant.ARTICLE_STATUS_UNPUBLISHED;
 
 @Data
-public class PostDTO {
+public class ArticleDTO {
 
     private Integer id;
     private String title;

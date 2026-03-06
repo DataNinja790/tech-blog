@@ -7,9 +7,9 @@ import lombok.Data;
 public class UserVO {
 
     private String nickname; // 昵称
-    private String avatar; // 头像
-    private String role; // 权限
-    private String jwt; // 令牌
+    private String avatar;   // 头像
+    private String role;     // 权限
+    private String jwt;      // 令牌
 
     public UserVO(String nickname, String avatar, String role, String jwt) {
         this.nickname = nickname;

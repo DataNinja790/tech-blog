@@ -1,6 +1,7 @@
 package cn.gitee.zhousproudphoenix.techblog.common.constant;
 
-public class ResultCodeConstant {
+public final class ResultCodeConstant {
+    private ResultCodeConstant() {}
 
     public static final Integer SUCCESS = 200; // 成功
     public static final Integer BAD_REQUEST = 400; // 前端请求有问题

@@ -4,7 +4,7 @@ import lombok.Data;
 import java.util.List;
 
 @Data
-public class PostPageQuery {
+public class ArticlePageQuery {
 
     private Integer page; // 分页数
     private Integer pageSize; // 每一页多少条

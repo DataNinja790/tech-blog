@@ -4,13 +4,13 @@ import lombok.Data;
 import java.util.List;
 
 @Data
-public class PageResult<T> {
+public class ArticleResult<T> {
 
     private Long total;
     private List<T> list;
 
-    public PageResult(List<T> postList, long total) {
-        this.list = postList;
+    public ArticleResult(List<T> articleList, long total) {
+        this.list = articleList;
         this.total = total;
 
     }

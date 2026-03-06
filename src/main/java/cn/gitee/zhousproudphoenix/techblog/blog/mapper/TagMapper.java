@@ -14,18 +14,18 @@ public interface TagMapper {
      * 查询所有标签和文章数量
      * @return
      */
-    @Select("select id, tag_name, post_count from tag")
+    @Select("select id, tag_name, article_count from tag")
     List<TagVO> selectAllTags();
 
     /**
      * 减少指定标签所对应文章的数量
      * @param tags
      */
-    void updateDecrementPostCount(List<Integer> tags);
+    void updateDecrementarticleCount(List<Integer> tags);
 
     /**
      * 增加标签所对应文章数量的数量
      * @param tags
      */
-    void updateIncrementPostCount(List<Integer> tags);
+    void updateIncrementarticleCount(List<Integer> tags);
 }

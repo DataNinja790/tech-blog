@@ -1,6 +1,7 @@
 package cn.gitee.zhousproudphoenix.techblog.common.constant;
 
-public class LoginConstant {
+public final class LoginConstant {
+    private LoginConstant() {}
 
     public static final String LOGIN_ERROR_NICKNAME = "登录失败，用户名错误";
     public static final String LOGIN_ERROR_PASSWORD = "登录失败，密码错误";

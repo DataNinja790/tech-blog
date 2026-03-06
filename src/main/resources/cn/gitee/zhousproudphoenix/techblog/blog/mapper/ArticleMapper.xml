@@ -2,10 +2,10 @@
 <!DOCTYPE mapper
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="cn.gitee.zhousproudphoenix.techblog.blog.mapper.PostMapper">
+<mapper namespace="cn.gitee.zhousproudphoenix.techblog.blog.mapper.ArticleMapper">
 
-    <insert id="insertPost" useGeneratedKeys="true" keyProperty="id">
-        insert into post
+    <insert id="insertarticle" useGeneratedKeys="true" keyProperty="id">
+        insert into article
             <trim prefix="(" suffix=")" suffixOverrides=",">
                 <if test="title != null">title,</if>
                 <if test="content != null">content,</if>
@@ -25,8 +25,8 @@
         </trim>
     </insert>
 
-    <update id="updatePost">
-        update post set
+    <update id="updatearticle">
+        update article set
         <trim prefix="" suffix="" suffixOverrides=",">
             <if test="title != null">title = #{title},</if>
             <if test="content != null">content = #{content},</if>
@@ -37,16 +37,16 @@
         where id = #{id}
     </update>
 
-    <select id="selectByTitleAndTags" resultType="cn.gitee.zhousproudphoenix.techblog.blog.vo.PostVO">
+    <select id="selectByTitleAndTags" resultType="cn.gitee.zhousproudphoenix.techblog.blog.vo.ArticleVO">
         select id, title, content, original_id
         from
-            post
+            article
         <where>
             <if test='title != null and title.trim() != ""'>
                 title like concat('%', #{title}, '%')
             </if>
             <if test="tagIds != null">
-                and id in (select post_id from post_tags where tag_id in <foreach collection="tagIds" item="id" open="(" separator="," close=")">#{id}</foreach>)
+                and id in (select article_id from article_tags where tag_id in <foreach collection="tagIds" item="id" open="(" separator="," close=")">#{id}</foreach>)
             </if>
             and status = 1
         </where>
