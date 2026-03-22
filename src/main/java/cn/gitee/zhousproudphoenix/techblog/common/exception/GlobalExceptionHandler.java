@@ -1,44 +1,85 @@
 package cn.gitee.zhousproudphoenix.techblog.common.exception;
 
 import cn.gitee.zhousproudphoenix.techblog.common.result.Result;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-
 import static cn.gitee.zhousproudphoenix.techblog.common.constant.CommonConstant.SYS_EXCEPTION_RETRY_TIP;
+import static cn.gitee.zhousproudphoenix.techblog.common.constant.LoginConstant.*;
 import static cn.gitee.zhousproudphoenix.techblog.common.constant.ResultCodeConstant.*;
 
 /**
  * 全局异常处理类
+ * http状态码返回说明
+ * 进入业务代码并且异常是我主动抛出的，统一返回200，如果是未知异常，统一返回500
+ * 如果是未进入业务代码的请求，在controller层被拦截了的，如未登录，权限不足，参数错误，返回对应4开头状态码
+ * 业务code则按需设置，只在返回200状态码时才设置自定义状态码，其余错误code统一和http状态码一致
  */
 @RestControllerAdvice
+@Slf4j
 public class GlobalExceptionHandler {
 
     /**
-     * 捕获登录失败异常
-     * @param e
+     * 权限不足时异常处理（403状态码）
      * @return
      */
-    @ExceptionHandler(LoginFailedException.class)
-    public Result loginFailedException(LoginFailedException e) {
-        return Result.error(UNAUTHORIZED, e.getMessage());
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    @ExceptionHandler(AccessDeniedException.class)
+    public Result accessDeniedException(AccessDeniedException e) {
+        log.error("权限不足异常：{}", e.getMessage());
+        return Result.error(FORBIDDEN, PERMISSION_DENIED);
     }
 
     /**
-     * 捕获业务异常
+     * 登录失败异常处理（401状态码）
+     * @return
+     */
+    @ResponseStatus(HttpStatus.UNAUTHORIZED)
+    @ExceptionHandler(BadCredentialsException.class)
+    public Result badCredentialsException(BadCredentialsException e) {
+        log.error("登录失败异常：{}", e.getMessage());
+        return Result.error(UNAUTHORIZED, LOGIN_ERROR);
+    }
+
+    /**
+     * 未登录异常处理（401状态码）
+     * @return
+     */
+    @ResponseStatus(HttpStatus.UNAUTHORIZED)
+    @ExceptionHandler(AuthenticationCredentialsNotFoundException.class)
+    public Result authenticationCredentialsNotFoundException(AuthenticationCredentialsNotFoundException e) {
+        log.error("访问需登录资源但未登录异常：{}", e.getMessage());
+        return Result.error(UNAUTHORIZED, USER_NOT_LOGIN);
+    }
+
+    /**
+     * 捕获业务异常（200状态码）
      * @param e
      * @return
      */
+    @ResponseStatus(HttpStatus.OK)
     @ExceptionHandler(BusinessException.class)
     public Result businessException(BusinessException e) {
+        log.error("业务异常：{}", e.getMessage());
         return Result.error(BAD_REQUEST, e.getMessage());
     }
 
     /**
-     * 捕获未知的异常
+     * 捕获未知的异常（500状态码）
      * @param e
      * @return
      */
+    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     @ExceptionHandler(Exception.class)
-    public Result exception(Exception e) { return Result.error(ERROR, SYS_EXCEPTION_RETRY_TIP); }
+    public Result exception(Exception e) {
+        log.error("未知异常：{}", e.getMessage());
+        return Result.error(ERROR, SYS_EXCEPTION_RETRY_TIP);
+    }
 
 }

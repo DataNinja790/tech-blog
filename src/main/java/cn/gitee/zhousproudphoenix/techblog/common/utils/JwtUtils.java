@@ -26,12 +26,11 @@ public class JwtUtils {
      */
     public String generateJwt(Map<String,Object> claims){
         byte[] secretBytes = Base64.getEncoder().encode(secret.getBytes(StandardCharsets.UTF_8));
-        String jwt = Jwts.builder()
+        return Jwts.builder()
                 .addClaims(claims)
                 .signWith(SignatureAlgorithm.HS256, secretBytes)
                 .setExpiration(new Date(System.currentTimeMillis() + expire))
                 .compact();
-        return jwt;
     }
 
     /**
@@ -40,10 +39,9 @@ public class JwtUtils {
      * @return JWT第二部分负载 payload 中存储的内容
      */
     public Claims parseJWT(String jwt){
-        Claims claims = Jwts.parser()
+        return Jwts.parser()
                 .setSigningKey(secret)
                 .parseClaimsJws(jwt)
                 .getBody();
-        return claims;
     }
 }

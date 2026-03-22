@@ -1,14 +1,19 @@
 package cn.gitee.zhousproudphoenix.techblog.blog.service.Impl;
 
-import cn.gitee.zhousproudphoenix.techblog.blog.dto.LoginAdminDTO;
-import cn.gitee.zhousproudphoenix.techblog.blog.entity.UserEntity;
+import cn.gitee.zhousproudphoenix.techblog.blog.dto.AdminLoginDTO;
+import cn.gitee.zhousproudphoenix.techblog.blog.dto.UserAdminDTO;
+import cn.gitee.zhousproudphoenix.techblog.blog.dto.UserBaseDTO;
+import cn.gitee.zhousproudphoenix.techblog.domain.entity.UserEntity;
 import cn.gitee.zhousproudphoenix.techblog.blog.mapper.UserMapper;
 import cn.gitee.zhousproudphoenix.techblog.blog.service.UserService;
-import cn.gitee.zhousproudphoenix.techblog.blog.vo.UserVO;
-import cn.gitee.zhousproudphoenix.techblog.common.exception.LoginFailedException;
 import cn.gitee.zhousproudphoenix.techblog.common.utils.JwtUtils;
+import cn.gitee.zhousproudphoenix.techblog.domain.security.LoginUserDetails;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.context.annotation.Lazy;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 
 import java.util.HashMap;
@@ -17,45 +22,50 @@ import java.util.Map;
 import static cn.gitee.zhousproudphoenix.techblog.common.constant.LoginConstant.*;
 
 @Service
+@Slf4j
 public class UserServiceImpl implements UserService {
     @Autowired
     private UserMapper userMapper;
 
-    @Autowired
-    private JwtUtils jwtUtils;
-
     /**
-     * 管理员登录
-     * @param loginAdminDTO
-     * @return 昵称，头像，权限
-     * @throws LoginFailedException
+     * 根据登录名查询用户信息
+     * @param username
+     * @return
      */
     @Override
-    public UserVO adminLogin(LoginAdminDTO loginAdminDTO) {
-        BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
-        // 根据管理员名称查询管理员相关信息
-        UserEntity userEntity =  userMapper.selectByNickname(loginAdminDTO);
+    public UserAdminDTO getUserByUsername(String username) {
+        // 根据登录名查询用户信息
+        UserEntity user = userMapper.selectByUsername(username);
 
-        // 判断是否根据管理员名称查询出信息
-        if (userEntity == null) {
-            // 没有根据这个管理员名称查询出信息，不存在这个管理员，抛登录失败异常（用户名错误）
-            throw new LoginFailedException(LOGIN_ERROR_NICKNAME);
-        }
-        // 判断密码是否正确
-        else if (!passwordEncoder.matches(loginAdminDTO.getPassword(), userEntity.getPassword())) {
-            // 存在这个管理员名称，但密码错误，抛登录失败异常（密码错误）
-            throw new LoginFailedException(LOGIN_ERROR_PASSWORD);
-        }
+        // 用户不存在
+        if (user == null) return null;
 
-        // 更新最新登录时间
-        userMapper.updateLoginTime(userEntity.getId());
+        // 封装用户信息并返回
+        return UserAdminDTO.builder().
+                id(user.getId()).
+                username(username).
+                password(user.getPassword()).
+                nickname(user.getNickname()).
+                avatar(user.getAvatar()).
+                role(user.getRole()).
+                build();
+    }
 
-        // 生成jwt令牌
-        Map<String, Object> claims = new HashMap<>();
-        claims.put(JWT_KEY_USER_ID, userEntity.getId());
-        String jwt = jwtUtils.generateJwt(claims);
-
-        // 封装并返回管理员信息
-        return new UserVO(loginAdminDTO.getNickname(), userEntity.getAvatar(), userEntity.getRole(), jwt);
+    /**
+     * 根据用户id查询用户信息
+     * @param id
+     * @return
+     */
+    @Override
+    public UserBaseDTO getUserById(Long id) {
+        // 根据用户id查询用户信息
+        UserEntity user = userMapper.selectById(id);
+        // 封装用户信息并返回
+        return UserBaseDTO.builder().
+                id(user.getId()).
+                nickname(user.getNickname()).
+                avatar(user.getAvatar()).
+                role(user.getRole()).
+                build();
     }
 }

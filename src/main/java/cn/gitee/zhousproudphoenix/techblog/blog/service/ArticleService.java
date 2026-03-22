@@ -1,9 +1,12 @@
 package cn.gitee.zhousproudphoenix.techblog.blog.service;
 
 import cn.gitee.zhousproudphoenix.techblog.blog.dto.ArticleDTO;
-import cn.gitee.zhousproudphoenix.techblog.blog.dto.ArticlePageQuery;
-import cn.gitee.zhousproudphoenix.techblog.blog.vo.ArticleResult;
+import cn.gitee.zhousproudphoenix.techblog.blog.query.ArticlePageQuery;
+import cn.gitee.zhousproudphoenix.techblog.blog.vo.ArticlePageVO;
 import cn.gitee.zhousproudphoenix.techblog.blog.vo.ArticleVO;
+import cn.gitee.zhousproudphoenix.techblog.domain.entity.ArticleEntity;
+
+import java.util.List;
 
 public interface ArticleService {
     /**
@@ -11,14 +14,14 @@ public interface ArticleService {
      * @param articleDTO
      * @return 文章id
      */
-    Integer saveArticle(ArticleDTO articleDTO);
+    Long saveArticle(ArticleDTO articleDTO);
 
     /**
      * 查询文章内容
      * @param id
      * @return 标题，文章内容
      */
-    ArticleVO getArticle(Integer id);
+    ArticleDTO getArticle(Long id);
 
     /**
      * 发布文章
@@ -31,5 +34,5 @@ public interface ArticleService {
      * @param query
      * @return
      */
-    ArticleResult<ArticleVO> pageList(ArticlePageQuery query);
+    List<ArticleEntity> pageList(ArticlePageQuery query);
 }

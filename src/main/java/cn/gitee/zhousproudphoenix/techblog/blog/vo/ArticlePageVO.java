@@ -1,0 +1,36 @@
+package cn.gitee.zhousproudphoenix.techblog.blog.vo;
+
+import lombok.Data;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+@Data
+public class ArticlePageVO {
+
+    /**
+     * 单条文章记录
+     */
+    @Data
+    public static class Item {
+        private Long id;                // 文章id
+        private String title;           // 文章标题
+        private String summary;         // 文章摘要
+        private String cover;           // 文章封面
+        private Integer viewCount;     // 浏览数
+        private Integer likeCount;     // 点赞数
+        private Integer commentCount;  // 评论数
+        private Integer collectCount;  // 收藏数
+        private LocalDateTime publishedTime; // 发布时间
+
+        public Item() {}
+    }
+
+    private Long total;             // 总条数
+    private List<Item> articleList; // 文章列表
+
+    public ArticlePageVO(List<Item> articleList, long total) {
+        this.articleList = articleList;
+        this.total = total;
+    }
+}

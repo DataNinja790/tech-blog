@@ -1,14 +1,22 @@
 package cn.gitee.zhousproudphoenix.techblog.blog.controller;
 
 import cn.gitee.zhousproudphoenix.techblog.blog.dto.ArticleDTO;
-import cn.gitee.zhousproudphoenix.techblog.blog.dto.ArticlePageQuery;
+import cn.gitee.zhousproudphoenix.techblog.blog.param.article.ArticleDetailParam;
+import cn.gitee.zhousproudphoenix.techblog.blog.query.ArticlePageQuery;
 import cn.gitee.zhousproudphoenix.techblog.blog.service.ArticleService;
-import cn.gitee.zhousproudphoenix.techblog.blog.vo.ArticleResult;
+import cn.gitee.zhousproudphoenix.techblog.blog.vo.ArticlePageVO;
 import cn.gitee.zhousproudphoenix.techblog.blog.vo.ArticleVO;
+import cn.gitee.zhousproudphoenix.techblog.common.constant.ArticleConstant;
 import cn.gitee.zhousproudphoenix.techblog.common.result.Result;
+import cn.gitee.zhousproudphoenix.techblog.domain.entity.ArticleEntity;
+import com.github.pagehelper.Page;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import java.util.ArrayList;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/article")
@@ -20,12 +28,17 @@ public class ArticleController {
 
     /**
      * 保存文章
-     * @param articleDTO
+     * @param articleDetailParam
      * @return 文章id
      */
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/save")
-    public Result<Integer> saveArticle(@RequestBody ArticleDTO articleDTO) {
-        log.info("保存文章：{}", articleDTO);
+    public Result<Long> saveArticle(@RequestBody ArticleDetailParam articleDetailParam) {
+        log.info("保存文章：{}", articleDetailParam);
+        ArticleDTO articleDTO = new ArticleDTO();
+        BeanUtils.copyProperties(articleDetailParam, articleDTO);
+        // 默认是未发布，草稿状态
+        articleDTO.setStatus(ArticleConstant.ARTICLE_STATUS_UNPUBLISHED);
         return Result.success(articleService.saveArticle(articleDTO));
     }
 
@@ -35,19 +48,24 @@ public class ArticleController {
      * @return 标题，文章内容
      */
     @GetMapping("/detail")
-    public Result<ArticleVO> getArticle(@RequestParam Integer id) {
+    public Result<ArticleVO> getArticle(@RequestParam Long id) {
         log.info("查询文章id：{}", id);
-        return Result.success(articleService.getArticle(id));
+        ArticleDTO articleDTO = articleService.getArticle(id);
+        ArticleVO articleVO = new ArticleVO();
+        BeanUtils.copyProperties(articleDTO, articleVO);
+        return Result.success(articleVO);
     }
 
     /**
      * 发布文章
-     * @param articleDTO
+     * @param articleDetailParam
      * @return
      */
     @PostMapping("/publish")
-    public Result publishArticle(@RequestBody ArticleDTO articleDTO) {
-        log.info("发布文章：{}", articleDTO);
+    public Result publishArticle(@RequestBody ArticleDetailParam articleDetailParam) {
+        log.info("发布文章：{}", articleDetailParam);
+        ArticleDTO articleDTO = new ArticleDTO();
+        BeanUtils.copyProperties(articleDetailParam, articleDTO);
         articleService.publishArticle(articleDTO);
         return Result.success();
     }
@@ -58,8 +76,22 @@ public class ArticleController {
      * @return
      */
     @GetMapping("/list")
-    public Result<ArticleResult<ArticleVO>> pageList(ArticlePageQuery query) {
+    public Result<ArticlePageVO> pageList(ArticlePageQuery query) {
         log.info("分页条件查询文章：{}", query);
-        return Result.success(articleService.pageList(query));
+        List<ArticleEntity> articleEntityList = articleService.pageList(query);
+
+        // 转换数据为分页数据
+        Page<ArticleEntity> page = (Page<ArticleEntity>) articleEntityList;
+
+        // 转换成ArticlePageVO.Item的集合
+        List<ArticlePageVO.Item> articlePageVOItemList = new ArrayList<>();
+        for (ArticleEntity articleEntity : articleEntityList) {
+            ArticlePageVO.Item item = new ArticlePageVO.Item();
+            BeanUtils.copyProperties(articleEntity, item);
+            articlePageVOItemList.add(item);
+        }
+
+        // 封装返回的数据
+        return Result.success(new ArticlePageVO(articlePageVOItemList, page.getTotal()));
     }
 }

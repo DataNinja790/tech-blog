@@ -1,15 +1,21 @@
 package cn.gitee.zhousproudphoenix.techblog.blog.service;
 
-import cn.gitee.zhousproudphoenix.techblog.blog.dto.LoginAdminDTO;
-import cn.gitee.zhousproudphoenix.techblog.blog.vo.UserVO;
-import cn.gitee.zhousproudphoenix.techblog.common.exception.LoginFailedException;
+import cn.gitee.zhousproudphoenix.techblog.blog.dto.AdminLoginDTO;
+import cn.gitee.zhousproudphoenix.techblog.blog.dto.UserAdminDTO;
+import cn.gitee.zhousproudphoenix.techblog.blog.dto.UserBaseDTO;
 
 public interface UserService {
     /**
-     * 管理员登录
-     * @param loginAdminDTO
-     * @return 昵称，头像，权限
-     * @throws LoginFailedException
+     * 根据登录名查询用户信息
+     * @param username
+     * @return
      */
-    UserVO adminLogin(LoginAdminDTO loginAdminDTO) throws LoginFailedException;
+    public UserAdminDTO getUserByUsername(String username);
+
+    /**
+     * 根据用户id查询用户信息
+     * @param id
+     * @return
+     */
+    public UserBaseDTO getUserById(Long id);
 }

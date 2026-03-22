@@ -1,24 +1,31 @@
 package cn.gitee.zhousproudphoenix.techblog.blog.mapper;
 
-import cn.gitee.zhousproudphoenix.techblog.blog.dto.LoginAdminDTO;
-import cn.gitee.zhousproudphoenix.techblog.blog.entity.UserEntity;
+import cn.gitee.zhousproudphoenix.techblog.domain.entity.UserEntity;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
 
 @Mapper
 public interface UserMapper {
     /**
-     * 根据管理员名查询信息
-     * @param loginAdminDTO
-     * @return 昵称，头像，权限
-     */
-    UserEntity selectByNickname(LoginAdminDTO loginAdminDTO);
-
-    /**
      * 修改最新登录时间
      * @return
      */
-    @Update("update blog.user set last_login_time = now() where id = #{id}")
-    int updateLoginTime(Integer id);
+    @Update("update user set last_login_time = now() where id = #{id}")
+    void updateLoginTime(Long id);
 
+    /**
+     * 根据登录名查询用户信息
+     * @param username
+     * @return
+     */
+    @Select("select id, nickname, avatar, password, role from user where username = #{username}")
+    UserEntity selectByUsername(String username);
+
+    /**
+     * 根据用户id查询用户信息
+     * @param id
+     */
+    @Select("select id, nickname, avatar, password, role from user where id = #{id}")
+    UserEntity selectById(Long id);
 }

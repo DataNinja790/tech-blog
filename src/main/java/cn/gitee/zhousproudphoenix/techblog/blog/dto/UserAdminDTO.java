@@ -1,0 +1,12 @@
+package cn.gitee.zhousproudphoenix.techblog.blog.dto;
+
+import lombok.Builder;
+import lombok.Data;
+import lombok.experimental.SuperBuilder;
+
+@SuperBuilder
+@Data
+public class UserAdminDTO extends UserBaseDTO {
+    private String username;   // 登录名称
+    private String password;   // 密码
+}

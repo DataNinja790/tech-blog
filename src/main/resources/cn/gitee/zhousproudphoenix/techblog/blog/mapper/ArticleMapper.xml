@@ -4,11 +4,13 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="cn.gitee.zhousproudphoenix.techblog.blog.mapper.ArticleMapper">
 
-    <insert id="insertarticle" useGeneratedKeys="true" keyProperty="id">
+    <insert id="insertArticle" useGeneratedKeys="true" keyProperty="id">
         insert into article
             <trim prefix="(" suffix=")" suffixOverrides=",">
                 <if test="title != null">title,</if>
                 <if test="content != null">content,</if>
+                <if test="summary != null">summary,</if>
+                <if test="cover != null">cover,</if>
                 <if test="status != null">status,</if>
                 <if test="publishedTime != null">published_time,</if>
                 <if test="createTime != null">create_time,</if>
@@ -18,6 +20,8 @@
         <trim prefix="(" suffix=")" suffixOverrides=",">
             <if test="title != null">#{title},</if>
             <if test="content != null">#{content},</if>
+            <if test="summary != null">#{summary},</if>
+            <if test="cover != null">#{cover},</if>
             <if test="status != null">#{status},</if>
             <if test="publishedTime != null">#{publishedTime},</if>
             <if test="createTime != null">#{createTime},</if>
@@ -25,11 +29,13 @@
         </trim>
     </insert>
 
-    <update id="updatearticle">
+    <update id="updateArticle">
         update article set
         <trim prefix="" suffix="" suffixOverrides=",">
             <if test="title != null">title = #{title},</if>
             <if test="content != null">content = #{content},</if>
+            <if test="summary != null">#{summary},</if>
+            <if test="cover != null">#{cover},</if>
             <if test="status != null">status = #{status},</if>
             <if test="publishedTime != null">published_time = #{publishedTime},</if>
             <if test="updateTime != null">update_time = #{updateTime}</if>
@@ -37,8 +43,10 @@
         where id = #{id}
     </update>
 
-    <select id="selectByTitleAndTags" resultType="cn.gitee.zhousproudphoenix.techblog.blog.vo.ArticleVO">
-        select id, title, content, original_id
+    <select id="selectByTitleAndTags"
+            resultType="cn.gitee.zhousproudphoenix.techblog.domain.entity.ArticleEntity">
+        select
+            id, title, summary, cover, view_count, like_count, comment_count, collect_count, published_time
         from
             article
         <where>

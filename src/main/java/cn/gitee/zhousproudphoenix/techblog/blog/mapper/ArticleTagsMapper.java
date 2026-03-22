@@ -1,5 +1,6 @@
 package cn.gitee.zhousproudphoenix.techblog.blog.mapper;
 
+import cn.gitee.zhousproudphoenix.techblog.domain.entity.ArticleTagsEntity;
 import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -11,15 +12,14 @@ public interface ArticleTagsMapper {
 
     /**
      * 保存文章的标签
-     * @param id
-     * @param tags
+     * @param articleTagsEntity
      */
-    void insertarticleTags(@Param("id") Integer id, @Param("tags") List<Integer> tags);
+    void insertArticleTags(ArticleTagsEntity articleTagsEntity);
 
     /**
      * 删除指定文章的标签
      * @param id
      */
     @Delete("delete from article_tags where article_id = #{id}")
-    void deletearticleTags(Integer id);
+    void deleteArticleTags(Long id);
 }

@@ -1,11 +1,14 @@
 package cn.gitee.zhousproudphoenix.techblog.blog.controller;
 
-import cn.gitee.zhousproudphoenix.techblog.blog.dto.LoginAdminDTO;
+import cn.gitee.zhousproudphoenix.techblog.blog.dto.AdminLoginDTO;
+import cn.gitee.zhousproudphoenix.techblog.blog.dto.UserBaseDTO;
+import cn.gitee.zhousproudphoenix.techblog.blog.param.login.AdminLoginParam;
+import cn.gitee.zhousproudphoenix.techblog.blog.service.LoginService;
 import cn.gitee.zhousproudphoenix.techblog.blog.service.UserService;
 import cn.gitee.zhousproudphoenix.techblog.blog.vo.UserVO;
-import cn.gitee.zhousproudphoenix.techblog.common.exception.LoginFailedException;
 import cn.gitee.zhousproudphoenix.techblog.common.result.Result;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -17,16 +20,32 @@ import org.springframework.web.bind.annotation.RestController;
 @Slf4j
 public class LoginController {
     @Autowired
-    private UserService userService;
+    private LoginService loginService;
 
     /**
      * 管理员用户登录
-     * @param loginAdminDTO
+     * @param adminLoginParam
      * @return 昵称，头像，权限
      */
     @PostMapping("/admin")
-    public Result<UserVO> loginAdmin(@RequestBody LoginAdminDTO loginAdminDTO) {
-        log.info("管理员登录：{}", loginAdminDTO);
-        return Result.success(userService.adminLogin(loginAdminDTO));
+    public Result<UserVO> adminLogin(@RequestBody AdminLoginParam adminLoginParam) {
+        log.info("管理员登录：{}", adminLoginParam);
+
+        // 构造登录DTO
+        AdminLoginDTO adminLoginDTO = new AdminLoginDTO();
+        BeanUtils.copyProperties(adminLoginParam, adminLoginDTO);
+
+        // 查询用户信息
+        UserBaseDTO user = loginService.adminLogin(adminLoginDTO);
+
+        // 封装用户信息，并返回前端
+        return Result.success(
+                UserVO.builder().
+                nickname(user.getNickname()).
+                avatar(user.getAvatar()).
+                jwt(user.getJwt()).
+                role(user.getRole()).
+                build()
+        );
     }
 }

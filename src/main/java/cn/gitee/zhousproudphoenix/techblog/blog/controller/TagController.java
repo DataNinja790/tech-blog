@@ -1,14 +1,17 @@
 package cn.gitee.zhousproudphoenix.techblog.blog.controller;
 
+import cn.gitee.zhousproudphoenix.techblog.blog.dto.TagDTO;
 import cn.gitee.zhousproudphoenix.techblog.blog.service.TagService;
 import cn.gitee.zhousproudphoenix.techblog.blog.vo.TagVO;
 import cn.gitee.zhousproudphoenix.techblog.common.result.Result;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @RestController
@@ -26,7 +29,16 @@ public class TagController {
     @GetMapping("/list")
     public Result<List<TagVO>> listAllTags() {
         log.info("查询所有标签");
-        return Result.success(tagService.listAllTags());
+        List<TagDTO> tagDTOList = tagService.listAllTags();
+        log.info("标签查询完毕");
+        List<TagVO> tagVOList = new ArrayList<>();
+        for (TagDTO tagDTO : tagDTOList) {
+            TagVO tagVO = new TagVO();
+            BeanUtils.copyProperties(tagDTO, tagVO);
+            tagVOList.add(tagVO);
+        }
+        log.info("标签封装完毕并返回");
+        return Result.success(tagVOList);
     }
 
 }
