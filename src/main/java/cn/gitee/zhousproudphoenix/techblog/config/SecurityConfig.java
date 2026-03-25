@@ -41,6 +41,8 @@ public class SecurityConfig {
                 .httpBasic(httpBasic -> httpBasic.disable())
                 // 禁用 CSRF（前后端分离项目必须）
                 .csrf(csrf -> csrf.disable())
+                // 禁用禁用匿名访问
+                .anonymous(anonymous -> anonymous.disable())
                 // 放行所有请求（开发阶段用）
                 .authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
                 // 添加jwt过滤器

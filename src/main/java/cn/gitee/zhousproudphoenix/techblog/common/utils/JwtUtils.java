@@ -11,20 +11,12 @@ import java.util.Base64;
 import java.util.Date;
 import java.util.Map;
 
-@Component
 public class JwtUtils {
-
-    @Value("${jwt.secret}")
-    private String secret;
-
-    @Value("${jwt.expire}")
-    private Long expire;
-
     /**
      * 生成JWT令牌
      * @return
      */
-    public String generateJwt(Map<String,Object> claims){
+    public static String generateJwt(Map<String,Object> claims, String secret, Long expire) {
         byte[] secretBytes = Base64.getEncoder().encode(secret.getBytes(StandardCharsets.UTF_8));
         return Jwts.builder()
                 .addClaims(claims)
@@ -34,14 +26,20 @@ public class JwtUtils {
     }
 
     /**
-     * 解析JWT令牌
+     * 解析JWT令牌，如果解析失败，返回null
      * @param jwt JWT令牌
      * @return JWT第二部分负载 payload 中存储的内容
      */
-    public Claims parseJWT(String jwt){
-        return Jwts.parser()
-                .setSigningKey(secret)
-                .parseClaimsJws(jwt)
-                .getBody();
+    public static Claims parseJWT(String jwt, String secret) {
+        try {
+            byte[] secretBytes = Base64.getEncoder().encode(secret.getBytes(StandardCharsets.UTF_8));
+            return Jwts.parser()
+                    .setSigningKey(secretBytes)
+                    .parseClaimsJws(jwt)
+                    .getBody();
+        } catch (Exception e) {
+            return null;
+        }
+
     }
 }

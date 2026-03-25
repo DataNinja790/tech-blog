@@ -8,5 +8,6 @@ public final class ArticleConstant {
 
     public static Integer ARTICLE_STATUS_UNPUBLISHED = 0; // 文章未发布
     public static Integer ARTICLE_STATUS_PUBLISHED = 1; // 文章发布
+    public static Integer ARTICLE_SUMMARY_LENGTH = 150;
 
 }

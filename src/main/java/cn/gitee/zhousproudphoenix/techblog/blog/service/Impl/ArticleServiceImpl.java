@@ -2,6 +2,7 @@ package cn.gitee.zhousproudphoenix.techblog.blog.service.Impl;
 
 import cn.gitee.zhousproudphoenix.techblog.blog.dto.ArticleDTO;
 import cn.gitee.zhousproudphoenix.techblog.blog.query.ArticlePageQuery;
+import cn.gitee.zhousproudphoenix.techblog.common.constant.ArticleConstant;
 import cn.gitee.zhousproudphoenix.techblog.common.utils.HtmlUtils;
 import cn.gitee.zhousproudphoenix.techblog.domain.entity.ArticleEntity;
 import cn.gitee.zhousproudphoenix.techblog.blog.mapper.ArticleMapper;
@@ -46,10 +47,9 @@ public class ArticleServiceImpl implements ArticleService {
         BeanUtils.copyProperties(articleDTO, articleEntity);
         // 获取当前时间
         LocalDateTime now = LocalDateTime.now();
-        // 如果是发布，则设置发布时间，文章摘要
+        // 如果是发布，则设置发布时间
         if (articleEntity.getStatus().equals(ARTICLE_STATUS_PUBLISHED)) {
             articleEntity.setPublishedTime(now);
-            log.info("文章摘要生成：{}", articleEntity);
         }
         // 设置修改时间
         articleEntity.setUpdateTime(now);
@@ -101,7 +101,7 @@ public class ArticleServiceImpl implements ArticleService {
             tagMapper.updateDecrementArticleCount(articleDTO.getTags());
         }
         // 生成文章摘要
-        articleDTO.setSummary(htmlUtils.getHtmlTextPrefix(articleDTO.getContent(), 150));
+        articleDTO.setSummary(htmlUtils.getHtmlTextPrefix(articleDTO.getContent(), ArticleConstant.ARTICLE_SUMMARY_LENGTH));
         // 获取文章封面（即第一张图片）
         articleDTO.setCover(htmlUtils.getFirstAbsoluteImageUrl(articleDTO.getContent()));
         // 保存文章

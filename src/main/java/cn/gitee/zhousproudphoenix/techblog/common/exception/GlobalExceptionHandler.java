@@ -44,7 +44,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(BadCredentialsException.class)
     public Result badCredentialsException(BadCredentialsException e) {
         log.error("登录失败异常：{}", e.getMessage());
-        return Result.error(UNAUTHORIZED, LOGIN_ERROR);
+        return Result.error(HttpStatus.UNAUTHORIZED.value(), LOGIN_ERROR);
     }
 
     /**
@@ -55,7 +55,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(AuthenticationCredentialsNotFoundException.class)
     public Result authenticationCredentialsNotFoundException(AuthenticationCredentialsNotFoundException e) {
         log.error("访问需登录资源但未登录异常：{}", e.getMessage());
-        return Result.error(UNAUTHORIZED, USER_NOT_LOGIN);
+        return Result.error(HttpStatus.UNAUTHORIZED.value(), USER_NOT_LOGIN);
     }
 
     /**

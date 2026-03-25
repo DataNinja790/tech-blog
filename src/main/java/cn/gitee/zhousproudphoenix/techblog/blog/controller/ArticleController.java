@@ -7,6 +7,7 @@ import cn.gitee.zhousproudphoenix.techblog.blog.service.ArticleService;
 import cn.gitee.zhousproudphoenix.techblog.blog.vo.ArticlePageVO;
 import cn.gitee.zhousproudphoenix.techblog.blog.vo.ArticleVO;
 import cn.gitee.zhousproudphoenix.techblog.common.constant.ArticleConstant;
+import cn.gitee.zhousproudphoenix.techblog.common.constant.LoginConstant;
 import cn.gitee.zhousproudphoenix.techblog.common.result.Result;
 import cn.gitee.zhousproudphoenix.techblog.domain.entity.ArticleEntity;
 import com.github.pagehelper.Page;
@@ -31,7 +32,7 @@ public class ArticleController {
      * @param articleDetailParam
      * @return 文章id
      */
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole(T(cn.gitee.zhousproudphoenix.techblog.common.constant.LoginConstant).ROLE_ADMIN)")
     @PostMapping("/save")
     public Result<Long> saveArticle(@RequestBody ArticleDetailParam articleDetailParam) {
         log.info("保存文章：{}", articleDetailParam);
@@ -61,6 +62,7 @@ public class ArticleController {
      * @param articleDetailParam
      * @return
      */
+    @PreAuthorize("hasRole(T(cn.gitee.zhousproudphoenix.techblog.common.constant.LoginConstant).ROLE_ADMIN)")
     @PostMapping("/publish")
     public Result publishArticle(@RequestBody ArticleDetailParam articleDetailParam) {
         log.info("发布文章：{}", articleDetailParam);

@@ -5,6 +5,7 @@ import cn.gitee.zhousproudphoenix.techblog.blog.dto.UserBaseDTO;
 import cn.gitee.zhousproudphoenix.techblog.blog.mapper.UserMapper;
 import cn.gitee.zhousproudphoenix.techblog.blog.service.LoginService;
 import cn.gitee.zhousproudphoenix.techblog.common.utils.JwtUtils;
+import cn.gitee.zhousproudphoenix.techblog.config.properties.AccessTokenProperties;
 import cn.gitee.zhousproudphoenix.techblog.domain.security.LoginUserDetails;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -26,7 +27,7 @@ public class LoginServiceImpl implements LoginService {
     private AuthenticationManager authenticationManager;
 
     @Autowired
-    private JwtUtils jwtUtils;
+    private AccessTokenProperties accessTokenProperties;
 
     /**
      * 管理员登录
@@ -49,10 +50,14 @@ public class LoginServiceImpl implements LoginService {
         // 更新最新登录时间
         userMapper.updateLoginTime(loginUserDetails.getId());
 
-        // 生成jwt令牌
+        // 封装token要存储的信息
         Map<String, Object> claims = new HashMap<>();
         claims.put(JWT_KEY_USER_ID, loginUserDetails.getId());
-        String jwt = jwtUtils.generateJwt(claims);
+
+        // 生成token
+        String secret = accessTokenProperties.getSecret();
+        Long expire = accessTokenProperties.getExpire();
+        String jwt = JwtUtils.generateJwt(claims, secret, expire);
 
         // 封装并返回管理员信息
         return UserBaseDTO.builder().

@@ -38,6 +38,8 @@ public class LoginController {
         // 查询用户信息
         UserBaseDTO user = loginService.adminLogin(adminLoginDTO);
 
+        log.info("管理员登录成功，信息是：{}", user);
+
         // 封装用户信息，并返回前端
         return Result.success(
                 UserVO.builder().
