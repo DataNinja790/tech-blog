@@ -6,10 +6,8 @@ import lombok.Data;
 @Builder
 @Data
 public class UserVO {
-
-    private String nickname; // 昵称
-    private String avatar;   // 头像
-    private String role;     // 权限
-    private String jwt;      // 令牌
-
+    private String nickname;        // 昵称
+    private String avatar;          // 头像
+    private String role;            // 权限
+    private String accessToken;     // 令牌
 }

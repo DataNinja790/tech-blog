@@ -1,6 +1,6 @@
 package cn.gitee.zhousproudphoenix.techblog.blog.mapper;
 
-import cn.gitee.zhousproudphoenix.techblog.domain.entity.UserEntity;
+import cn.gitee.zhousproudphoenix.techblog.common.domain.entity.UserEntity;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
@@ -28,4 +28,24 @@ public interface UserMapper {
      */
     @Select("select id, nickname, avatar, password, role from user where id = #{id}")
     UserEntity selectById(Long id);
+
+    /**
+     * 插入用户
+     * @param userEntity
+     */
+    void insertUser(UserEntity userEntity);
+
+    /**
+     * 修改用户信息
+     * @param userEntity
+     */
+    void updateUser(UserEntity userEntity);
+
+    /**
+     * 根据openid获取用户id
+     * @param openid
+     * @return
+     */
+    @Select("SELECT id FROM user WHERE openid=#{openid}")
+    Long selectByOpenId(Long openid);
 }

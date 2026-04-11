@@ -1,14 +1,11 @@
 package cn.gitee.zhousproudphoenix.techblog.blog.dto;
 
-import cn.gitee.zhousproudphoenix.techblog.domain.entity.ArticleEntity;
-import lombok.Builder;
+import cn.gitee.zhousproudphoenix.techblog.common.domain.entity.ArticleEntity;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 import org.springframework.beans.BeanUtils;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import static cn.gitee.zhousproudphoenix.techblog.common.constant.ArticleConstant.ARTICLE_STATUS_UNPUBLISHED;
 
 /**
  * 文章DTO

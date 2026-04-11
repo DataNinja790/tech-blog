@@ -2,10 +2,7 @@ package cn.gitee.zhousproudphoenix.techblog.system.controller;
 
 import cn.gitee.zhousproudphoenix.techblog.common.exception.BusinessException;
 import cn.gitee.zhousproudphoenix.techblog.common.result.Result;
-import cn.gitee.zhousproudphoenix.techblog.common.utils.FileNamingUtils;
 import cn.gitee.zhousproudphoenix.techblog.system.service.OssService;
-import cn.xuyanwu.spring.file.storage.FileInfo;
-import cn.xuyanwu.spring.file.storage.FileStorageService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PostMapping;

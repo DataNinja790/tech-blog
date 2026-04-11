@@ -4,7 +4,7 @@ import cn.gitee.zhousproudphoenix.techblog.blog.dto.UserAdminDTO;
 import cn.gitee.zhousproudphoenix.techblog.blog.dto.UserBaseDTO;
 import cn.gitee.zhousproudphoenix.techblog.blog.service.LoginUserDetailsService;
 import cn.gitee.zhousproudphoenix.techblog.blog.service.UserService;
-import cn.gitee.zhousproudphoenix.techblog.domain.security.LoginUserDetails;
+import cn.gitee.zhousproudphoenix.techblog.common.domain.security.LoginUserDetails;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.GrantedAuthority;

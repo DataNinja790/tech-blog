@@ -1,12 +1,14 @@
 package cn.gitee.zhousproudphoenix.techblog.common.exception;
 
 import cn.gitee.zhousproudphoenix.techblog.common.result.Result;
+import cn.gitee.zhousproudphoenix.techblog.common.domain.security.LoginUserDetails;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import org.springframework.security.authentication.BadCredentialsException;
-import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -32,7 +34,11 @@ public class GlobalExceptionHandler {
     @ResponseStatus(HttpStatus.FORBIDDEN)
     @ExceptionHandler(AccessDeniedException.class)
     public Result accessDeniedException(AccessDeniedException e) {
-        log.error("权限不足异常：{}", e.getMessage());
+        // 获取当前登录的用户信息
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        LoginUserDetails loginUserDetails = (LoginUserDetails) authentication.getPrincipal();
+        // 打日志
+        log.error("权限不足异常，用户id: {}", loginUserDetails.getId());
         return Result.error(FORBIDDEN, PERMISSION_DENIED);
     }
 
@@ -48,7 +54,7 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * 未登录异常处理（401状态码）
+     * 未登录或登录失效异常处理（401状态码）
      * @return
      */
     @ResponseStatus(HttpStatus.UNAUTHORIZED)
@@ -78,7 +84,7 @@ public class GlobalExceptionHandler {
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     @ExceptionHandler(Exception.class)
     public Result exception(Exception e) {
-        log.error("未知异常：{}", e.getMessage());
+        log.error("未知异常：{}", e.getMessage(), e);
         return Result.error(ERROR, SYS_EXCEPTION_RETRY_TIP);
     }
 

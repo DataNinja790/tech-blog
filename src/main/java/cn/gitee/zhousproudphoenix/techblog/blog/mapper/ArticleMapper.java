@@ -1,10 +1,8 @@
 package cn.gitee.zhousproudphoenix.techblog.blog.mapper;
 
 import cn.gitee.zhousproudphoenix.techblog.blog.query.ArticlePageQuery;
-import cn.gitee.zhousproudphoenix.techblog.domain.entity.ArticleEntity;
-import org.apache.ibatis.annotations.Delete;
-import org.apache.ibatis.annotations.Mapper;
-import org.apache.ibatis.annotations.Select;
+import cn.gitee.zhousproudphoenix.techblog.common.domain.entity.ArticleEntity;
+import org.apache.ibatis.annotations.*;
 
 import java.util.List;
 
@@ -38,9 +36,25 @@ public interface ArticleMapper {
     void deleteArticle(Long id);
 
     /**
-     * 根据标题和标签查询已发布的文章
+     * 根据标题，标签，文章状态查询的文章
      * @param query
      * @return
      */
-    List<ArticleEntity> selectByTitleAndTags(ArticlePageQuery query);
+    List<ArticleEntity> selectByTitleAndTagsAndStatus(ArticlePageQuery query);
+
+    /**
+     * 点赞
+     * @param id
+     * @param increment
+     */
+    @Update("update article set like_count = like_count + #{increment} where id = #{id}")
+    void updateArticleLike(@Param("id") Long id, @Param("increment") Long increment);
+
+    /**
+     * 收藏
+     * @param id
+     * @param increment
+     */
+    @Update("update article set collect_count = collect_count + #{increment} where id = #{id}")
+    void updateArticleCollect(@Param("id") Long id, @Param("increment") Long increment);
 }

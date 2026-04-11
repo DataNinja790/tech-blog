@@ -1,6 +1,8 @@
-package cn.gitee.zhousproudphoenix.techblog.filter;
+package cn.gitee.zhousproudphoenix.techblog.common.filter;
 
 import cn.gitee.zhousproudphoenix.techblog.blog.service.LoginUserDetailsService;
+import cn.gitee.zhousproudphoenix.techblog.common.constant.LoginConstant;
+import cn.gitee.zhousproudphoenix.techblog.common.utils.CookieUtils;
 import cn.gitee.zhousproudphoenix.techblog.common.utils.JwtUtils;
 import cn.gitee.zhousproudphoenix.techblog.config.properties.AccessTokenProperties;
 import io.jsonwebtoken.Claims;
@@ -16,7 +18,6 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
-
 import static cn.gitee.zhousproudphoenix.techblog.common.constant.LoginConstant.*;
 
 @Slf4j
@@ -51,12 +52,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         // 获取Authorization中的jwt
         String jwt = auth.substring(TOKEN_PREFIX.length());
 
-        log.info("jwt获取成功: {}", jwt);
+        log.info("accessToken获取成功: {}", jwt);
 
         // 判断jwt是否合法
         Claims claims = JwtUtils.parseJWT(jwt, accessTokenProperties.getSecret());
         if (claims == null) {
-            log.info("jwt不合法");
+            log.info("accessToken不合法");
             // 解析失败，jwt失效，直接放行，不记录用户信息，表示未登录
             filterChain.doFilter(request, response);
             return;

@@ -1,11 +1,8 @@
 package cn.gitee.zhousproudphoenix.techblog.blog.mapper;
 
-import cn.gitee.zhousproudphoenix.techblog.domain.entity.ArticleTagsEntity;
+import cn.gitee.zhousproudphoenix.techblog.common.domain.entity.ArticleTagsEntity;
 import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Mapper;
-import org.apache.ibatis.annotations.Param;
-
-import java.util.List;
 
 @Mapper
 public interface ArticleTagsMapper {

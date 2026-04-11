@@ -4,7 +4,7 @@ import java.time.LocalDate;
 import java.util.UUID;
 import static cn.gitee.zhousproudphoenix.techblog.common.constant.UploadConstant.PATH_SEPARATOR;
 
-public class FileNamingUtils {
+public class FileUtils {
 
     /**
      * 生成OSS文件存储的文件名

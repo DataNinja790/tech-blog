@@ -14,6 +14,7 @@ import java.util.Map;
 public class JwtUtils {
     /**
      * 生成JWT令牌
+     * expire单位是毫秒
      * @return
      */
     public static String generateJwt(Map<String,Object> claims, String secret, Long expire) {

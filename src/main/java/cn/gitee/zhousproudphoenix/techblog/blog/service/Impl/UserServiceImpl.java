@@ -1,25 +1,13 @@
 package cn.gitee.zhousproudphoenix.techblog.blog.service.Impl;
 
-import cn.gitee.zhousproudphoenix.techblog.blog.dto.AdminLoginDTO;
 import cn.gitee.zhousproudphoenix.techblog.blog.dto.UserAdminDTO;
 import cn.gitee.zhousproudphoenix.techblog.blog.dto.UserBaseDTO;
-import cn.gitee.zhousproudphoenix.techblog.domain.entity.UserEntity;
+import cn.gitee.zhousproudphoenix.techblog.common.domain.entity.UserEntity;
 import cn.gitee.zhousproudphoenix.techblog.blog.mapper.UserMapper;
 import cn.gitee.zhousproudphoenix.techblog.blog.service.UserService;
-import cn.gitee.zhousproudphoenix.techblog.common.utils.JwtUtils;
-import cn.gitee.zhousproudphoenix.techblog.domain.security.LoginUserDetails;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Lazy;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
-
-import java.util.HashMap;
-import java.util.Map;
-
-import static cn.gitee.zhousproudphoenix.techblog.common.constant.LoginConstant.*;
 
 @Service
 @Slf4j

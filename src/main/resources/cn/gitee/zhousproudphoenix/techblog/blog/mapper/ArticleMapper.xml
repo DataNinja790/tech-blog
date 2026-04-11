@@ -34,8 +34,8 @@
         <trim prefix="" suffix="" suffixOverrides=",">
             <if test="title != null">title = #{title},</if>
             <if test="content != null">content = #{content},</if>
-            <if test="summary != null">#{summary},</if>
-            <if test="cover != null">#{cover},</if>
+            <if test="summary != null">summary = #{summary},</if>
+            <if test="cover != null">cover = #{cover},</if>
             <if test="status != null">status = #{status},</if>
             <if test="publishedTime != null">published_time = #{publishedTime},</if>
             <if test="updateTime != null">update_time = #{updateTime}</if>
@@ -43,8 +43,8 @@
         where id = #{id}
     </update>
 
-    <select id="selectByTitleAndTags"
-            resultType="cn.gitee.zhousproudphoenix.techblog.domain.entity.ArticleEntity">
+    <select id="selectByTitleAndTagsAndStatus"
+            resultType="cn.gitee.zhousproudphoenix.techblog.common.domain.entity.ArticleEntity">
         select
             id, title, summary, cover, view_count, like_count, comment_count, collect_count, published_time
         from
@@ -54,10 +54,20 @@
                 title like concat('%', #{title}, '%')
             </if>
             <if test="tagIds != null">
-                and id in (select article_id from article_tags where tag_id in <foreach collection="tagIds" item="id" open="(" separator="," close=")">#{id}</foreach>)
+                and id in (select article_id from article_tags where tag_id in
+                    <foreach collection="tagIds" item="id" open="(" separator="," close=")">#{id}</foreach>)
             </if>
-            and status = 1
+            <if test="status != null">
+                and status = #{status}
+            </if>
         </where>
+        order by
+            <if test="status == 1">
+                published_time desc
+            </if>
+            <if test="status == 0">
+                update_time desc
+             </if>
     </select>
 
 </mapper>

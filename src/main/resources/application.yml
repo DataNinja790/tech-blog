@@ -29,3 +29,9 @@ mybatis:
     log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
     map-underscore-to-camel-case: true
     mapper-locations: classpath:cn/gitee/zhousproudphoenix/techblog/blog/mapper/*.xml
+
+cookie:
+  path: /
+  http-only: true
+  same-site: Strict
+  max-age: 604800

@@ -1,10 +1,8 @@
 package cn.gitee.zhousproudphoenix.techblog.blog.mapper;
 
-import cn.gitee.zhousproudphoenix.techblog.blog.vo.TagVO;
-import cn.gitee.zhousproudphoenix.techblog.domain.entity.TagEntity;
+import cn.gitee.zhousproudphoenix.techblog.common.domain.entity.TagEntity;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
-import org.apache.ibatis.annotations.Update;
 
 import java.util.List;
 

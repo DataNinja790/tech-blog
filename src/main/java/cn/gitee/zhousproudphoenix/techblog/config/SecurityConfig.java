@@ -1,6 +1,6 @@
 package cn.gitee.zhousproudphoenix.techblog.config;
 
-import cn.gitee.zhousproudphoenix.techblog.filter.JwtAuthenticationFilter;
+import cn.gitee.zhousproudphoenix.techblog.common.filter.JwtAuthenticationFilter;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;

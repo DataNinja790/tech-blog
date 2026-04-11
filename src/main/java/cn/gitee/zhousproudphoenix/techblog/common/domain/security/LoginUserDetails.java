@@ -1,4 +1,4 @@
-package cn.gitee.zhousproudphoenix.techblog.domain.security;
+package cn.gitee.zhousproudphoenix.techblog.common.domain.security;
 
 import lombok.Builder;
 import lombok.Data;

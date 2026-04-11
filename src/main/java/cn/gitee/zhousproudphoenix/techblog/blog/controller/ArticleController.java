@@ -7,9 +7,8 @@ import cn.gitee.zhousproudphoenix.techblog.blog.service.ArticleService;
 import cn.gitee.zhousproudphoenix.techblog.blog.vo.ArticlePageVO;
 import cn.gitee.zhousproudphoenix.techblog.blog.vo.ArticleVO;
 import cn.gitee.zhousproudphoenix.techblog.common.constant.ArticleConstant;
-import cn.gitee.zhousproudphoenix.techblog.common.constant.LoginConstant;
 import cn.gitee.zhousproudphoenix.techblog.common.result.Result;
-import cn.gitee.zhousproudphoenix.techblog.domain.entity.ArticleEntity;
+import cn.gitee.zhousproudphoenix.techblog.common.domain.entity.ArticleEntity;
 import com.github.pagehelper.Page;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
@@ -48,8 +47,8 @@ public class ArticleController {
      * @param id
      * @return 标题，文章内容
      */
-    @GetMapping("/detail")
-    public Result<ArticleVO> getArticle(@RequestParam Long id) {
+    @GetMapping("/detail/{id}")
+    public Result<ArticleVO> getArticle(@PathVariable Long id) {
         log.info("查询文章id：{}", id);
         ArticleDTO articleDTO = articleService.getArticle(id);
         ArticleVO articleVO = new ArticleVO();
@@ -73,13 +72,17 @@ public class ArticleController {
     }
 
     /**
-     * 分页查询文章，条件：标题，标签
+     * 分页查询文章，条件：标题，标签，是否发布
      * @param query
      * @return
      */
     @GetMapping("/list")
     public Result<ArticlePageVO> pageList(ArticlePageQuery query) {
         log.info("分页条件查询文章：{}", query);
+        // 如果没有设置要查询的文章状态，默认是查已发布
+        if (query.getStatus() == null) {
+            query.setStatus(ArticleConstant.ARTICLE_STATUS_PUBLISHED);
+        }
         List<ArticleEntity> articleEntityList = articleService.pageList(query);
 
         // 转换数据为分页数据
@@ -92,8 +95,22 @@ public class ArticleController {
             BeanUtils.copyProperties(articleEntity, item);
             articlePageVOItemList.add(item);
         }
-
+        ArticlePageVO articlePageVO = new ArticlePageVO(articlePageVOItemList, page.getTotal());
+        log.info(articlePageVO.toString());
         // 封装返回的数据
-        return Result.success(new ArticlePageVO(articlePageVOItemList, page.getTotal()));
+        return Result.success(articlePageVO);
+    }
+
+    /**
+     * 根据文章id删除文章
+     * @param id
+     * @return
+     */
+    @PreAuthorize("hasRole(T(cn.gitee.zhousproudphoenix.techblog.common.constant.LoginConstant).ROLE_ADMIN)")
+    @DeleteMapping("/{id}")
+    public Result deleteArticle(@PathVariable Long id) {
+        log.info("删除文章：{}", id);
+        articleService.deleteArticle(id);
+        return Result.success();
     }
 }

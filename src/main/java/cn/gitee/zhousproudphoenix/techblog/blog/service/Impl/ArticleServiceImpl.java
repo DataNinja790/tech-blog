@@ -4,12 +4,13 @@ import cn.gitee.zhousproudphoenix.techblog.blog.dto.ArticleDTO;
 import cn.gitee.zhousproudphoenix.techblog.blog.query.ArticlePageQuery;
 import cn.gitee.zhousproudphoenix.techblog.common.constant.ArticleConstant;
 import cn.gitee.zhousproudphoenix.techblog.common.utils.HtmlUtils;
-import cn.gitee.zhousproudphoenix.techblog.domain.entity.ArticleEntity;
+import cn.gitee.zhousproudphoenix.techblog.common.utils.TimeUtils;
+import cn.gitee.zhousproudphoenix.techblog.common.domain.entity.ArticleEntity;
 import cn.gitee.zhousproudphoenix.techblog.blog.mapper.ArticleMapper;
 import cn.gitee.zhousproudphoenix.techblog.blog.mapper.ArticleTagsMapper;
 import cn.gitee.zhousproudphoenix.techblog.blog.mapper.TagMapper;
 import cn.gitee.zhousproudphoenix.techblog.blog.service.ArticleService;
-import cn.gitee.zhousproudphoenix.techblog.domain.entity.ArticleTagsEntity;
+import cn.gitee.zhousproudphoenix.techblog.common.domain.entity.ArticleTagsEntity;
 import com.github.pagehelper.PageHelper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
@@ -43,16 +44,19 @@ public class ArticleServiceImpl implements ArticleService {
      */
     @Override
     public Long saveArticle(ArticleDTO articleDTO) {
+        log.info("saveArticle articleDTO={}", articleDTO);
         ArticleEntity articleEntity = new ArticleEntity();
         BeanUtils.copyProperties(articleDTO, articleEntity);
         // 获取当前时间
         LocalDateTime now = LocalDateTime.now();
-        // 如果是发布，则设置发布时间
-        if (articleEntity.getStatus().equals(ARTICLE_STATUS_PUBLISHED)) {
-            articleEntity.setPublishedTime(now);
-        }
+        // 设置文章摘要
+        articleEntity.setSummary(htmlUtils.getHtmlTextPrefix(articleEntity.getContent(), ArticleConstant.ARTICLE_SUMMARY_LENGTH));
         // 设置修改时间
         articleEntity.setUpdateTime(now);
+        // 未命名文章，设置一个默认名称
+        if (articleEntity.getTitle() == null || articleEntity.getTitle().isEmpty()) {
+            articleEntity.setTitle(TimeUtils.formatNow() + "_未命名文章");
+        }
         // 返回的修改
         Long id = 0L;
         if (articleEntity.getId() == null) {
@@ -88,6 +92,7 @@ public class ArticleServiceImpl implements ArticleService {
     @Transactional(rollbackFor = Exception.class)
     @Override
     public void publishArticle(ArticleDTO articleDTO) {
+        log.info("发布文章publishArticle articleDTO={}", articleDTO);
         Long copyId = null;
         // 设置为发布状态
         articleDTO.setStatus(ARTICLE_STATUS_PUBLISHED);
@@ -100,10 +105,10 @@ public class ArticleServiceImpl implements ArticleService {
             // 减少标签所对应文章数量的个数
             tagMapper.updateDecrementArticleCount(articleDTO.getTags());
         }
-        // 生成文章摘要
-        articleDTO.setSummary(htmlUtils.getHtmlTextPrefix(articleDTO.getContent(), ArticleConstant.ARTICLE_SUMMARY_LENGTH));
         // 获取文章封面（即第一张图片）
         articleDTO.setCover(htmlUtils.getFirstAbsoluteImageUrl(articleDTO.getContent()));
+        // 设置文章的发布时间
+        articleDTO.setPublishedTime(LocalDateTime.now());
         // 保存文章
         long id = saveArticle(articleDTO);
         if (articleDTO.getId() == null) {
@@ -138,15 +143,66 @@ public class ArticleServiceImpl implements ArticleService {
      */
     @Override
     public List<ArticleEntity> pageList(ArticlePageQuery query) {
+        if (query.getTitle() == null) {
+            query.setTitle("");
+        }
         // 设置分页查询
         PageHelper.startPage(query.getPage(), query.getPageSize());
 
+        log.info("开始分页查询文章：{}",  query);
+
         // 查询指定条件的文章
-        List<ArticleEntity> articleEntityList = articleMapper.selectByTitleAndTags(query);
+        List<ArticleEntity> articleEntityList = articleMapper.selectByTitleAndTagsAndStatus(query);
         log.info("文章查询成功：{}", articleEntityList);
 
         // 封装结果
         return articleEntityList;
     }
+
+    /**
+     * 根据文章id删除文章
+     * @param id
+     */
+    @Override
+    public void deleteArticle(Long id) {
+        articleMapper.deleteArticle(id);
+    }
+
+    /**
+     * 加一点赞数
+     * @param id
+     */
+    @Override
+    public void addArticleLike(Long id) {
+        articleMapper.updateArticleLike(id, 1L);
+    }
+
+    /**
+     * 减一点赞数
+     * @param id
+     */
+    @Override
+    public void desArticleLike(Long id) {
+        articleMapper.updateArticleLike(id, -1L);
+    }
+
+    /**
+     * 加一收藏数
+     * @param id
+     */
+    @Override
+    public void addArticleComment(Long id) {
+        articleMapper.updateArticleCollect(id, 1L);
+    }
+
+    /**
+     * 减一收藏数
+     * @param id
+     */
+    @Override
+    public void desArticleComment(Long id) {
+        articleMapper.updateArticleCollect(id, -1L);
+    }
+
 
 }

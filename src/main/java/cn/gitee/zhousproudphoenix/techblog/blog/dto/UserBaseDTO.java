@@ -11,5 +11,5 @@ public class UserBaseDTO {
     protected String nickname;
     protected String avatar;
     protected String role;
-    protected String jwt;
+    protected String accessToken;
 }

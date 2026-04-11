@@ -10,4 +10,18 @@ public interface LoginService {
      * @return 昵称，头像，权限
      */
     UserBaseDTO adminLogin(AdminLoginDTO adminLoginDTO);
+
+    /**
+     * 根据refreshToken刷新accessToken
+     * @param refreshToken
+     * @return
+     */
+    UserBaseDTO refreshAccessToken(String refreshToken);
+
+    /**
+     * gitee第三方登录
+     * @param code
+     * @return
+     */
+    UserBaseDTO giteeLogin(String code);
 }

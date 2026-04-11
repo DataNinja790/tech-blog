@@ -1,4 +1,4 @@
-package cn.gitee.zhousproudphoenix.techblog.domain.entity;
+package cn.gitee.zhousproudphoenix.techblog.common.domain.entity;
 
 import lombok.Builder;
 import lombok.Data;
