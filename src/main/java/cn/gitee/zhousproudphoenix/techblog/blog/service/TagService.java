@@ -10,4 +10,11 @@ public interface TagService {
      * @return
      */
     List<TagDTO> listAllTags();
+
+    /**
+     * 查询指定文章的标签
+     * @param id
+     * @return
+     */
+    List<TagDTO> listTagsByArticleId(Long id);
 }

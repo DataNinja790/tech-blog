@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.gitee.zhousproudphoenix.techblog.blog.mapper.CommentMapper">
+    <insert id="insertComment"
+            parameterType="cn.gitee.zhousproudphoenix.techblog.common.domain.entity.CommentEntity"
+            useGeneratedKeys="true"
+            keyProperty="id">
+        INSERT INTO comment (
+            article_id,
+            user_id,
+            comment_content,
+            father_comment_id,
+            reply_user_id,
+            publish_time
+        )
+        VALUES (
+                   #{articleId},
+                   #{userId},
+                   #{commentContent},
+                   #{fatherCommentId},
+                   #{replyUserId},
+                   #{publishTime}
+               )
+    </insert>
+</mapper>

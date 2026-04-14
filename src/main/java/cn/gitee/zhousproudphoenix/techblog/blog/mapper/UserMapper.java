@@ -5,6 +5,8 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
 
+import java.util.List;
+
 @Mapper
 public interface UserMapper {
     /**
@@ -48,4 +50,11 @@ public interface UserMapper {
      */
     @Select("SELECT id FROM user WHERE openid=#{openid}")
     Long selectByOpenId(Long openid);
+
+    /**
+     * 批量查询用户基本信息
+     * @param ids
+     * @return
+     */
+    List<UserEntity> selectByIds(List<Long> ids);
 }

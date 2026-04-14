@@ -40,4 +40,13 @@
     <select id="selectByNickname" resultType="cn.gitee.zhousproudphoenix.techblog.common.domain.entity.UserEntity">
         SELECT id, avatar, password, role FROM user WHERE nickname = #{nickname} AND login_type = #{loginType}
     </select>
+
+    <select id="selectByIds" resultType="cn.gitee.zhousproudphoenix.techblog.common.domain.entity.UserEntity">
+        select
+            id, nickname, avatar
+        from
+            user
+        where
+        id in <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+    </select>
 </mapper>

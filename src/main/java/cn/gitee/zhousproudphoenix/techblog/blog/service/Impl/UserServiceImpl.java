@@ -9,6 +9,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 @Service
 @Slf4j
 public class UserServiceImpl implements UserService {
@@ -55,5 +59,19 @@ public class UserServiceImpl implements UserService {
                 avatar(user.getAvatar()).
                 role(user.getRole()).
                 build();
+    }
+
+    @Override
+    public Map<Long, UserBaseDTO> getUsersById(List<Long> ids) {
+        List<UserEntity> userEntityList = userMapper.selectByIds(ids);
+        Map<Long, UserBaseDTO> userBaseDTOMap = new HashMap<>();
+        for (UserEntity userEntity : userEntityList) {
+            UserBaseDTO userBaseDTO = UserBaseDTO.builder()
+                    .nickname(userEntity.getNickname())
+                    .avatar(userEntity.getAvatar())
+                    .build();
+            userBaseDTOMap.put(userEntity.getId(), userBaseDTO);
+        }
+        return userBaseDTOMap;
     }
 }

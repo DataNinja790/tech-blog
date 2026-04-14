@@ -1,5 +1,6 @@
 package cn.gitee.zhousproudphoenix.techblog.blog.mapper;
 
+import cn.gitee.zhousproudphoenix.techblog.blog.dto.TagDTO;
 import cn.gitee.zhousproudphoenix.techblog.common.domain.entity.TagEntity;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
@@ -27,4 +28,7 @@ public interface TagMapper {
      * @param tags
      */
     void updateIncrementArticleCount(List<Long> tags);
+
+    @Select("select id, tag_name from tag where id in (select tag_id from article_tags where article_id = #{id})")
+    List<TagEntity> selectByArticleId(Long id);
 }

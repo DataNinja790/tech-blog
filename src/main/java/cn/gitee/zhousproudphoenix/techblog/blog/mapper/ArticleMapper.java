@@ -25,7 +25,7 @@ public interface ArticleMapper {
      * @param id
      * @return 标题，文章内容
      */
-    @Select("select title, content, original_id from article where id = #{id}")
+    @Select("select * from article where id = #{id}")
     ArticleEntity getArticle(Long id);
 
     /**

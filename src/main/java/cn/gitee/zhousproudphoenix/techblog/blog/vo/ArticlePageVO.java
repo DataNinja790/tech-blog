@@ -13,15 +13,15 @@ public class ArticlePageVO {
      */
     @Data
     public static class Item {
-        private Long id;                // 文章id
-        private String title;           // 文章标题
-        private String summary;         // 文章摘要
-        private String cover;           // 文章封面
-        private Integer viewCount;     // 浏览数
-        private Integer likeCount;     // 点赞数
-        private Integer commentCount;  // 评论数
-        private Integer collectCount;  // 收藏数
-        private LocalDateTime publishedTime; // 发布时间
+        private Long id;                        // 文章id
+        private String title;                   // 文章标题
+        private String summary;                 // 文章摘要
+        private String cover;                   // 文章封面
+        private Integer viewCount;              // 浏览数
+        private Integer likeCount;              // 点赞数
+        private Integer commentCount;           // 评论数
+        private Integer collectCount;           // 收藏数
+        private LocalDateTime publishedTime;    // 发布时间
 
         public Item() {}
     }

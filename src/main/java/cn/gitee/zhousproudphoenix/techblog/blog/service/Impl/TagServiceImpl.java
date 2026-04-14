@@ -42,4 +42,21 @@ public class TagServiceImpl implements TagService {
         return tagDTOList;
     }
 
+    @Override
+    public List<TagDTO> listTagsByArticleId(Long id) {
+        List<TagEntity> tagEntityList = tagMapper.selectByArticleId(id);
+
+        // 转换为DTO并返回
+        List<TagDTO> tagDTOList = new ArrayList<>();
+        for (TagEntity tagEntity : tagEntityList) {
+            TagDTO tagDTO = TagDTO.builder()
+                    .id(tagEntity.getId())
+                    .tagName(tagEntity.getTagName())
+                    .articleCount(tagEntity.getArticleCount())
+                    .build();
+            tagDTOList.add(tagDTO);
+        }
+        return tagDTOList;
+    }
+
 }

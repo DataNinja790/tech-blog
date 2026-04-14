@@ -1,16 +1,22 @@
 package cn.gitee.zhousproudphoenix.techblog.blog.service.Impl;
 
+import cn.gitee.zhousproudphoenix.techblog.blog.dto.ArticleCommentDTO;
 import cn.gitee.zhousproudphoenix.techblog.blog.dto.UserArticleActionDTO;
+import cn.gitee.zhousproudphoenix.techblog.blog.mapper.CommentMapper;
 import cn.gitee.zhousproudphoenix.techblog.blog.mapper.UserArticleActionMapper;
 import cn.gitee.zhousproudphoenix.techblog.blog.query.UserArticleActionQuery;
 import cn.gitee.zhousproudphoenix.techblog.blog.service.ArticleService;
 import cn.gitee.zhousproudphoenix.techblog.blog.service.UserArticleActionService;
+import cn.gitee.zhousproudphoenix.techblog.common.domain.entity.CommentEntity;
 import cn.gitee.zhousproudphoenix.techblog.common.domain.entity.UserArticleActionEntity;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Service
 @Slf4j
@@ -20,6 +26,9 @@ public class UserArticleActionServiceImpl implements UserArticleActionService {
 
     @Autowired
     private ArticleService articleService;
+
+    @Autowired
+    private CommentMapper commentMapper;
 
     /**
      * 用户点赞，收藏
@@ -60,5 +69,38 @@ public class UserArticleActionServiceImpl implements UserArticleActionService {
                 articleService.desArticleComment(articleId);
             }
         }
+    }
+
+    /**
+     * 文章评论
+     * @param articleCommentDTO
+     * @return
+     */
+    @Transactional(rollbackFor = Exception.class)
+    @Override
+    public Long comment(ArticleCommentDTO articleCommentDTO) {
+        CommentEntity commentEntity = new CommentEntity();
+        BeanUtils.copyProperties(articleCommentDTO, commentEntity);
+        // 设置发布时间
+        commentEntity.setPublishTime(LocalDateTime.now());
+        // 插入数据库
+        commentMapper.insertComment(commentEntity);
+        return commentEntity.getId();
+    }
+
+    /**
+     * 获取所有父评论
+     * @return
+     */
+    @Override
+    public List<ArticleCommentDTO> listFatherComments(Long articleId) {
+        List<CommentEntity> commentEntityList = commentMapper.selectFatherComment(articleId);
+        List<ArticleCommentDTO> articleCommentDTOList = new ArrayList<>();
+        for (CommentEntity commentEntity : commentEntityList) {
+            ArticleCommentDTO articleCommentDTO = new ArticleCommentDTO();
+            BeanUtils.copyProperties(commentEntity, articleCommentDTO);
+            articleCommentDTOList.add(articleCommentDTO);
+        }
+        return articleCommentDTOList;
     }
 }

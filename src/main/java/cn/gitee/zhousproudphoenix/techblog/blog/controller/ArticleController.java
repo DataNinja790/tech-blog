@@ -1,11 +1,14 @@
 package cn.gitee.zhousproudphoenix.techblog.blog.controller;
 
 import cn.gitee.zhousproudphoenix.techblog.blog.dto.ArticleDTO;
+import cn.gitee.zhousproudphoenix.techblog.blog.dto.TagDTO;
 import cn.gitee.zhousproudphoenix.techblog.blog.param.article.ArticleDetailParam;
 import cn.gitee.zhousproudphoenix.techblog.blog.query.ArticlePageQuery;
 import cn.gitee.zhousproudphoenix.techblog.blog.service.ArticleService;
+import cn.gitee.zhousproudphoenix.techblog.blog.service.TagService;
 import cn.gitee.zhousproudphoenix.techblog.blog.vo.ArticlePageVO;
 import cn.gitee.zhousproudphoenix.techblog.blog.vo.ArticleVO;
+import cn.gitee.zhousproudphoenix.techblog.blog.vo.TagVO;
 import cn.gitee.zhousproudphoenix.techblog.common.constant.ArticleConstant;
 import cn.gitee.zhousproudphoenix.techblog.common.result.Result;
 import cn.gitee.zhousproudphoenix.techblog.common.domain.entity.ArticleEntity;
@@ -25,6 +28,9 @@ public class ArticleController {
 
     @Autowired
     private ArticleService articleService;
+
+    @Autowired
+    private TagService tagService;
 
     /**
      * 保存文章
@@ -53,6 +59,14 @@ public class ArticleController {
         ArticleDTO articleDTO = articleService.getArticle(id);
         ArticleVO articleVO = new ArticleVO();
         BeanUtils.copyProperties(articleDTO, articleVO);
+        List<TagDTO> tagDTOList = tagService.listTagsByArticleId(articleDTO.getId());
+        List<TagVO> tagVOList = new ArrayList<>();
+        for (TagDTO tagDTO : tagDTOList) {
+            TagVO tagVO = new TagVO();
+            BeanUtils.copyProperties(tagDTO, tagVO);
+            tagVOList.add(tagVO);
+        }
+        articleVO.setTags(tagVOList);
         return Result.success(articleVO);
     }
 
