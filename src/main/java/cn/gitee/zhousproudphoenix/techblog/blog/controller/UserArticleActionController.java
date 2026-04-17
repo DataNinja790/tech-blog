@@ -104,4 +104,62 @@ public class UserArticleActionController {
         }
         return Result.success(articleCommentVOList);
     }
+
+    /**
+     * 查询指定父评论下的子评论
+     * @param articleId
+     * @param fatherCommentIds
+     * @return
+     */
+    @GetMapping("/comments/child")
+    public Result<Map<Long, List<ArticleCommentVO>>> listChildComments(@RequestParam("articleId") Long articleId,
+                                                                       @RequestParam("fatherCommentIds") List<Long> fatherCommentIds) {
+        log.info("查询文章{}子评论：{}", articleId, fatherCommentIds);
+        // 查询子评论
+        Map<Long, List<ArticleCommentDTO>> map = userArticleActionService.listChildComments(articleId, fatherCommentIds);
+        log.info("map:{}", map);
+        if (map == null || map.isEmpty()) {
+            return Result.success();
+        }
+        // 查询每个子评论的用户信息，循环每一个父id，并取出每个子评论列表，再取出发布者id
+        List<Long> replyUserIds = new ArrayList<>();
+        List<Long> userIds = new ArrayList<>();
+        for (Long fatherCommentId : fatherCommentIds) {
+            List<ArticleCommentDTO> articleCommentDTOList = map.get(fatherCommentId);
+            if (articleCommentDTOList == null || articleCommentDTOList.isEmpty()) {
+                continue;
+            }
+            for (ArticleCommentDTO articleCommentDTO : articleCommentDTOList) {
+                userIds.add(articleCommentDTO.getUserId());
+                replyUserIds.add(articleCommentDTO.getReplyUserId());
+            }
+        }
+        Map<Long, UserBaseDTO> userBaseDTOMap = userService.getUsersById(userIds);
+        Map<Long, UserBaseDTO> replyUserBaseDTOMap = userService.getUsersById(replyUserIds);
+        log.info("userBaseDTOMap:{}", userBaseDTOMap);
+        // 循环每一个父id，并取出每个子评论列表，再循环子评论列表，并转换类型和封装数据
+        Map<Long, List<ArticleCommentVO>> articleCommentVOMap = new HashMap<>();
+        for (Long fatherCommentId : fatherCommentIds) {
+            List<ArticleCommentDTO> articleCommentDTOList = map.get(fatherCommentId);
+            if (articleCommentDTOList == null || articleCommentDTOList.isEmpty()) {
+                continue;
+            }
+            List<ArticleCommentVO> articleCommentVOList = new ArrayList<>();
+            for (ArticleCommentDTO articleCommentDTO : articleCommentDTOList) {
+                ArticleCommentVO articleCommentVO = new ArticleCommentVO();
+                BeanUtils.copyProperties(articleCommentDTO, articleCommentVO);
+                // 设置发布者用户昵称
+                articleCommentVO.setNickname(userBaseDTOMap.get(articleCommentDTO.getUserId()).getNickname());
+                // 设置发布者用户头像
+                articleCommentVO.setAvatar(userBaseDTOMap.get(articleCommentDTO.getUserId()).getAvatar());
+                // 设置被回复的用户昵称
+                articleCommentVO.setReplyUserNickname(replyUserBaseDTOMap.get(articleCommentDTO.getReplyUserId()).getNickname());
+                articleCommentVOList.add(articleCommentVO);
+            }
+            articleCommentVOMap.put(fatherCommentId, articleCommentVOList);
+        }
+        return Result.success(articleCommentVOMap);
+    }
+
+
 }

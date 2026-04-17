@@ -4,6 +4,7 @@ import cn.gitee.zhousproudphoenix.techblog.blog.dto.ArticleCommentDTO;
 import cn.gitee.zhousproudphoenix.techblog.blog.dto.UserArticleActionDTO;
 import cn.gitee.zhousproudphoenix.techblog.blog.mapper.CommentMapper;
 import cn.gitee.zhousproudphoenix.techblog.blog.mapper.UserArticleActionMapper;
+import cn.gitee.zhousproudphoenix.techblog.blog.query.ArticleChildCommentsQuery;
 import cn.gitee.zhousproudphoenix.techblog.blog.query.UserArticleActionQuery;
 import cn.gitee.zhousproudphoenix.techblog.blog.service.ArticleService;
 import cn.gitee.zhousproudphoenix.techblog.blog.service.UserArticleActionService;
@@ -16,7 +17,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 @Slf4j
@@ -79,8 +82,10 @@ public class UserArticleActionServiceImpl implements UserArticleActionService {
     @Transactional(rollbackFor = Exception.class)
     @Override
     public Long comment(ArticleCommentDTO articleCommentDTO) {
+        log.info("articleCommentDTO:{}", articleCommentDTO);
         CommentEntity commentEntity = new CommentEntity();
         BeanUtils.copyProperties(articleCommentDTO, commentEntity);
+        log.info("commentEntity:{}", commentEntity);
         // 设置发布时间
         commentEntity.setPublishTime(LocalDateTime.now());
         // 插入数据库
@@ -102,5 +107,40 @@ public class UserArticleActionServiceImpl implements UserArticleActionService {
             articleCommentDTOList.add(articleCommentDTO);
         }
         return articleCommentDTOList;
+    }
+
+    /**
+     * 查询指定父评论下的子评论
+     * @param articleId
+     * @param fatherCommentIds
+     * @return
+     */
+    @Override
+    public Map<Long, List<ArticleCommentDTO>> listChildComments(Long articleId, List<Long> fatherCommentIds) {
+        ArticleChildCommentsQuery articleChildCommentsQuery = new ArticleChildCommentsQuery();
+        articleChildCommentsQuery.setArticleId(articleId);
+        articleChildCommentsQuery.setFatherCommentIds(fatherCommentIds);
+        List<ArticleCommentDTO> articleCommentDTOList = commentMapper.selectByArticleIdAndFatherCommentIds(articleChildCommentsQuery);
+        Map<Long, List<ArticleCommentDTO>> articleCommentDTOMap = new HashMap<>();
+        for (ArticleCommentDTO articleCommentDTO : articleCommentDTOList) {
+            if (!articleCommentDTOMap.containsKey(articleCommentDTO.getFatherCommentId())) {
+                articleCommentDTOMap.put(articleCommentDTO.getFatherCommentId(), new ArrayList<>());
+            }
+            articleCommentDTOMap.get(articleCommentDTO.getFatherCommentId()).add(articleCommentDTO);
+        }
+        return articleCommentDTOMap;
+    }
+
+    /**
+     * 查询指定用户的点赞了的文章id列表
+     * @param userId
+     * @return
+     */
+    @Override
+    public List<Long> listUserLikedArticleIds(Long userId, Integer actionType) {
+        UserArticleActionQuery userArticleActionQuery = new UserArticleActionQuery();
+        userArticleActionQuery.setUserId(userId);
+        userArticleActionQuery.setActionType(actionType);
+        return userArticleActionMapper.selectByUserIdAndActionType(userArticleActionQuery);
     }
 }

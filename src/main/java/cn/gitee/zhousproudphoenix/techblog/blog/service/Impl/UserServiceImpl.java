@@ -61,8 +61,14 @@ public class UserServiceImpl implements UserService {
                 build();
     }
 
+    /**
+     * 批量查询用户信息
+     * @param ids
+     * @return
+     */
     @Override
     public Map<Long, UserBaseDTO> getUsersById(List<Long> ids) {
+        if (ids == null || ids.isEmpty()) return null;
         List<UserEntity> userEntityList = userMapper.selectByIds(ids);
         Map<Long, UserBaseDTO> userBaseDTOMap = new HashMap<>();
         for (UserEntity userEntity : userEntityList) {

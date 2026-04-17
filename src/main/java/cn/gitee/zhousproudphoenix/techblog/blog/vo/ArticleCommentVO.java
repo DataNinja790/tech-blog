@@ -10,6 +10,7 @@ public class ArticleCommentVO {
     private Long UserId;                    // 发布者id
     private String nickname;                // 发布者昵称
     private String avatar;                  // 发布者头像
+    private String replyUserNickname;       // 被回复的用户昵称
     private String commentContent;          // 评论内容
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
     private LocalDateTime publishTime;      // 发布时间

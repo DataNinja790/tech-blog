@@ -7,6 +7,8 @@ import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
 
+import java.util.List;
+
 @Mapper
 public interface UserArticleActionMapper {
     /**
@@ -15,6 +17,13 @@ public interface UserArticleActionMapper {
      * @return
      */
     Long selectByUserIdAndArticleIdAndActionType(UserArticleActionQuery userArticleActionQuery);
+
+    /**
+     * 查询当前用户指定操作的列表
+     * @param userArticleActionQuery
+     * @return
+     */
+    List<Long> selectByUserIdAndActionType(UserArticleActionQuery userArticleActionQuery);
 
     /**
      * 添加用户点赞或收藏

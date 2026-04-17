@@ -13,15 +13,30 @@
             comment_content,
             father_comment_id,
             reply_user_id,
+            reply_comment_id,
             publish_time
         )
         VALUES (
-                   #{articleId},
-                   #{userId},
-                   #{commentContent},
-                   #{fatherCommentId},
-                   #{replyUserId},
-                   #{publishTime}
-               )
+                #{articleId},
+                #{userId},
+                #{commentContent},
+                #{fatherCommentId},
+                #{replyUserId},
+                #{replyCommentId},
+                #{publishTime}
+        )
+
     </insert>
+
+    <select id="selectByArticleIdAndFatherCommentIds"
+            resultType="cn.gitee.zhousproudphoenix.techblog.blog.dto.ArticleCommentDTO">
+        select
+            *
+        from
+            comment
+        where
+            article_id = #{articleId}
+          and
+            father_comment_id in <foreach collection="fatherCommentIds" item="id" open="(" separator="," close=")">#{id}</foreach>
+    </select>
 </mapper>

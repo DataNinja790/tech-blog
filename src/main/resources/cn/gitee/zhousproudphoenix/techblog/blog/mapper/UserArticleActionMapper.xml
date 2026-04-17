@@ -13,4 +13,10 @@
         from user_article_action
         where user_id = #{userId} and article_id = #{articleId} and action_type = #{actionType}
     </select>
+
+    <select id="selectByUserIdAndActionType" resultType="java.lang.Long">
+        select article_id
+        from user_article_action
+        where user_id = #{userId} and action_type = #{actionType}
+    </select>
 </mapper>
