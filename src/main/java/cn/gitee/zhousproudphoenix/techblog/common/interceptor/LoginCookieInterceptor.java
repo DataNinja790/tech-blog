@@ -66,25 +66,14 @@ public class LoginCookieInterceptor implements ResponseBodyAdvice<Object> {
         // 获取响应url
         String path = request.getURI().getPath();
         // 判断是否是/login开头的响应
-        if (!path.startsWith("/api/login")) {
+        if (!path.startsWith("/api/login") || body == null) {
             return body;
         }
         log.info("放置refreshToken");
 
         // 强转为Result<UserVO>，获取其中的accessToken
-        Result<UserVO> user = null;
-        if (body instanceof Result) {
-            user = (Result) body;
-            // 判断是不是登录接口，而不是跳转接口
-            if (user.getData() instanceof UserVO) {
-                user = (Result<UserVO>) body;
-            }
-            else {
-                log.info("不是登录接口");
-                return body;
-            }
-        }
-        else {
+        Result<UserVO> user = (Result<UserVO>) body;
+        if (user.getData() == null) {
             return body;
         }
         String accessToken = user.getData().getAccessToken();
@@ -109,8 +98,9 @@ public class LoginCookieInterceptor implements ResponseBodyAdvice<Object> {
             CookieUtils.setCookie(httpServletResponse,
                     LoginConstant.REFRESH_TOKEN_KEY,
                     refreshToken,
-                    cookieProperties);
-            log.info("放置成功：{}", response.toString());
+                    cookieProperties,
+                    604800);
+            log.info("放置成功：{}", response);
         }
         return body;
     }

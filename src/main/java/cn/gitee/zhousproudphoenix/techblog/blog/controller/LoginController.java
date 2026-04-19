@@ -8,8 +8,10 @@ import cn.gitee.zhousproudphoenix.techblog.blog.vo.UserVO;
 import cn.gitee.zhousproudphoenix.techblog.common.constant.LoginConstant;
 import cn.gitee.zhousproudphoenix.techblog.common.result.Result;
 import cn.gitee.zhousproudphoenix.techblog.common.utils.CookieUtils;
+import cn.gitee.zhousproudphoenix.techblog.config.properties.CookieProperties;
 import cn.gitee.zhousproudphoenix.techblog.config.properties.GiteeLoginInfoProperties;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,7 +21,7 @@ import org.springframework.web.bind.annotation.*;
 import java.io.IOException;
 
 @RestController
-@RequestMapping("/api/login")
+@RequestMapping("/api")
 @Slf4j
 public class LoginController {
     @Autowired
@@ -28,12 +30,15 @@ public class LoginController {
     @Autowired
     private GiteeLoginInfoProperties giteeLoginInfoProperties;
 
+    @Autowired
+    private CookieProperties cookieProperties;
+
     /**
      * 管理员用户登录
      * @param adminLoginParam
      * @return 昵称，头像，权限
      */
-    @PostMapping("/admin")
+    @PostMapping("/login/admin")
     public Result<UserVO> adminLogin(@RequestBody AdminLoginParam adminLoginParam) {
         log.info("管理员登录：{}", adminLoginParam);
 
@@ -58,14 +63,36 @@ public class LoginController {
     }
 
     /**
+     * gitee第三方登录
+     * @param code
+     * @return
+     */
+    @PostMapping("/login/gitee")
+    public Result<UserVO> giteeLogin(@RequestParam String code) {
+        log.info("gitee第三方用户登录：{}", code);
+        // 查询用户信息
+        UserBaseDTO user = loginService.giteeLogin(code);
+
+        log.info("gitee用户登录成功，信息是：{}", user);
+        // 封装用户信息，并返回前端
+        return Result.success(
+                UserVO.builder().
+                        nickname(user.getNickname()).
+                        avatar(user.getAvatar()).
+                        accessToken(user.getAccessToken()).
+                        role(user.getRole()).
+                        build()
+        );
+    }
+
+    /**
      * 根据refreshToken刷新accessToken
      * @param request
      * @return
      */
-    @GetMapping("/refresh")
+    @GetMapping("/login/refresh")
     public Result<UserVO> refresh(HttpServletRequest request) {
         log.info("刷新token");
-
         // 获取刷新token
         String refreshToken = CookieUtils.getCookie(request, LoginConstant.REFRESH_TOKEN_KEY);
         if (refreshToken == null) {
@@ -100,25 +127,23 @@ public class LoginController {
     }
 
     /**
-     * gitee第三方登录
-     * @param code
+     * 退出登录
+     * @param request
+     * @param response
      * @return
      */
-    @PostMapping("/gitee")
-    public Result<UserVO> giteeLogin(@RequestParam String code) {
-        log.info("gitee第三方用户登录：{}", code);
-        // 查询用户信息
-        UserBaseDTO user = loginService.giteeLogin(code);
-
-        log.info("gitee用户登录成功，信息是：{}", user);
-        // 封装用户信息，并返回前端
-        return Result.success(
-                UserVO.builder().
-                        nickname(user.getNickname()).
-                        avatar(user.getAvatar()).
-                        accessToken(user.getAccessToken()).
-                        role(user.getRole()).
-                        build()
-        );
+    @PostMapping("/logout")
+    public Result<UserVO> outLogin(HttpServletRequest request,
+                                   HttpServletResponse response) {
+        log.info("用户退出登录");
+        // 获取原来的刷新令牌的内容
+        String value = CookieUtils.getCookie(request, LoginConstant.REFRESH_TOKEN_KEY);
+        // 设置新cookie，让cookie立马过期
+        CookieUtils.setCookie(response,
+                LoginConstant.REFRESH_TOKEN_KEY,
+                value,
+                cookieProperties,
+                0);
+        return Result.success();
     }
 }

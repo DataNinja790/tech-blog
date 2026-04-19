@@ -26,7 +26,7 @@ public class UserController {
     private UserArticleActionService userArticleActionService;
 
     /**
-     * 查询指定用户的点赞了的文章id列表
+     * 获取指定用户的点赞了的文章id列表
      * @return
      */
     @PreAuthorize("isAuthenticated()")

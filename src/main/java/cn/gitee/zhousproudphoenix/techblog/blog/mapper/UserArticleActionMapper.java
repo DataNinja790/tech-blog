@@ -1,11 +1,9 @@
 package cn.gitee.zhousproudphoenix.techblog.blog.mapper;
 
-import cn.gitee.zhousproudphoenix.techblog.blog.dto.UserArticleActionDTO;
 import cn.gitee.zhousproudphoenix.techblog.blog.query.UserArticleActionQuery;
 import cn.gitee.zhousproudphoenix.techblog.common.domain.entity.UserArticleActionEntity;
 import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Mapper;
-import org.apache.ibatis.annotations.Select;
 
 import java.util.List;
 
@@ -13,8 +11,8 @@ import java.util.List;
 public interface UserArticleActionMapper {
     /**
      * 根据用户id，文章id，操作类型查询id
-     * @param userArticleActionQuery
-     * @return
+     * @param userArticleActionQuery -- 查询参数
+     * @return {Long} -- 点赞收藏表的主键id
      */
     Long selectByUserIdAndArticleIdAndActionType(UserArticleActionQuery userArticleActionQuery);
 
