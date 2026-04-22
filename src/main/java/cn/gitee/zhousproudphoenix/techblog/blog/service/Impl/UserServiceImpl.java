@@ -2,6 +2,8 @@ package cn.gitee.zhousproudphoenix.techblog.blog.service.Impl;
 
 import cn.gitee.zhousproudphoenix.techblog.blog.dto.UserAdminDTO;
 import cn.gitee.zhousproudphoenix.techblog.blog.dto.UserBaseDTO;
+import cn.gitee.zhousproudphoenix.techblog.blog.mapper.MessageMapper;
+import cn.gitee.zhousproudphoenix.techblog.common.domain.entity.MessageEntity;
 import cn.gitee.zhousproudphoenix.techblog.common.domain.entity.UserEntity;
 import cn.gitee.zhousproudphoenix.techblog.blog.mapper.UserMapper;
 import cn.gitee.zhousproudphoenix.techblog.blog.service.UserService;
@@ -9,6 +11,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -18,6 +21,9 @@ import java.util.Map;
 public class UserServiceImpl implements UserService {
     @Autowired
     private UserMapper userMapper;
+
+    @Autowired
+    private MessageMapper messageMapper;
 
     /**
      * 根据登录名查询用户信息

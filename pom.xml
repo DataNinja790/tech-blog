@@ -109,11 +109,11 @@
             <version>1.4.7</version>
         </dependency>
 
-        <!-- 8. HTML解析库 -->
+        <!-- 8.Markdown解析库 -->
         <dependency>
-            <groupId>org.jsoup</groupId>
-            <artifactId>jsoup</artifactId>
-            <version>1.17.2</version> <!-- 请使用最新稳定版 -->
+            <groupId>com.vladsch.flexmark</groupId>
+            <artifactId>flexmark-util</artifactId>
+            <version>0.64.0</version>
         </dependency>
     </dependencies>
 

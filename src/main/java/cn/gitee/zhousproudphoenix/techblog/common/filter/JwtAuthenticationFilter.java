@@ -57,13 +57,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         // 判断jwt是否合法
         Claims claims = JwtUtils.parseJWT(jwt, accessTokenProperties.getSecret());
         if (claims == null) {
-            log.info("accessToken不合法");
+            log.info("accessToken校验不合格");
             // 解析失败，jwt失效，直接放行，不记录用户信息，表示未登录
             filterChain.doFilter(request, response);
             return;
         }
 
-        log.info("jwt合法");
+        log.info("accessToken校验合格");
 
         // 获取用户id
         Long id = claims.get(JWT_KEY_USER_ID, Long.class);

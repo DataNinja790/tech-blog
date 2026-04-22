@@ -1,17 +1,18 @@
 package cn.gitee.zhousproudphoenix.techblog.blog.controller;
 
+import cn.gitee.zhousproudphoenix.techblog.blog.dto.MessageDTO;
+import cn.gitee.zhousproudphoenix.techblog.blog.service.MessageService;
 import cn.gitee.zhousproudphoenix.techblog.blog.service.UserArticleActionService;
 import cn.gitee.zhousproudphoenix.techblog.blog.service.UserService;
+import cn.gitee.zhousproudphoenix.techblog.blog.vo.MessageVO;
 import cn.gitee.zhousproudphoenix.techblog.common.domain.security.LoginUserDetails;
 import cn.gitee.zhousproudphoenix.techblog.common.result.Result;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -24,6 +25,9 @@ public class UserController {
 
     @Autowired
     private UserArticleActionService userArticleActionService;
+
+    @Autowired
+    private MessageService messageService;
 
     /**
      * 获取指定用户的点赞了的文章id列表
@@ -42,5 +46,47 @@ public class UserController {
         List<Long> articleIds = userArticleActionService.listUserLikedArticleIds(userId, actionType);
         log.info("用户操作{}：{}", actionType, articleIds);
         return Result.success(articleIds);
+    }
+
+    /**
+     * 发布留言
+     * @param message
+     * @return
+     */
+    @PostMapping("/message")
+    public Result publishMessage(@RequestBody String message) {
+        log.info("发布留言：{}", message);
+        messageService.publishMessage(message);
+        return Result.success();
+    }
+
+    /**
+     * 查询所有留言
+     * @return
+     */
+    @GetMapping("/message/list")
+    public Result<List<MessageVO>> listMessage() {
+        log.info("查询所有留言");
+        List<MessageDTO> messageDTOList = messageService.listMessage();
+        List<MessageVO> messageVOList = messageDTOList.stream()
+                .map(messageDTO -> {
+                    MessageVO messageVO = new MessageVO();
+                    BeanUtils.copyProperties(messageDTO, messageVO);
+                    return messageVO;
+                })
+                .toList();
+        return Result.success(messageVOList);
+    }
+
+    /**
+     * 根据id删除留言
+     * @param id
+     * @return
+     */
+    @DeleteMapping("/message")
+    public Result deleteMessageById(@RequestParam Long id) {
+        log.info("删除id为{}的留言", id);
+        messageService.deleteMessageById(id);
+        return Result.success();
     }
 }

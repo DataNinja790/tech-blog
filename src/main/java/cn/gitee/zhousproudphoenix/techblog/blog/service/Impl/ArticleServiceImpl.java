@@ -3,7 +3,7 @@ package cn.gitee.zhousproudphoenix.techblog.blog.service.Impl;
 import cn.gitee.zhousproudphoenix.techblog.blog.dto.ArticleDTO;
 import cn.gitee.zhousproudphoenix.techblog.blog.query.ArticlePageQuery;
 import cn.gitee.zhousproudphoenix.techblog.common.constant.ArticleConstant;
-import cn.gitee.zhousproudphoenix.techblog.common.utils.HtmlUtils;
+import cn.gitee.zhousproudphoenix.techblog.common.utils.MarkdownUtils;
 import cn.gitee.zhousproudphoenix.techblog.common.utils.TimeUtils;
 import cn.gitee.zhousproudphoenix.techblog.common.domain.entity.ArticleEntity;
 import cn.gitee.zhousproudphoenix.techblog.blog.mapper.ArticleMapper;
@@ -35,7 +35,7 @@ public class ArticleServiceImpl implements ArticleService {
     private TagMapper tagMapper;
 
     @Autowired
-    private HtmlUtils htmlUtils;
+    private MarkdownUtils markdownUtils;
 
     /**
      * 保存文章
@@ -50,7 +50,7 @@ public class ArticleServiceImpl implements ArticleService {
         // 获取当前时间
         LocalDateTime now = LocalDateTime.now();
         // 设置文章摘要
-        articleEntity.setSummary(htmlUtils.getHtmlTextPrefix(articleEntity.getContent(), ArticleConstant.ARTICLE_SUMMARY_LENGTH));
+        articleEntity.setSummary(markdownUtils.getHtmlTextPrefix(articleEntity.getContent(), ArticleConstant.ARTICLE_SUMMARY_LENGTH));
         // 设置修改时间
         articleEntity.setUpdateTime(now);
         // 未命名文章，设置一个默认名称
@@ -106,7 +106,7 @@ public class ArticleServiceImpl implements ArticleService {
             tagMapper.updateDecrementArticleCount(articleDTO.getTags());
         }
         // 获取文章封面（即第一张图片）
-        articleDTO.setCover(htmlUtils.getFirstAbsoluteImageUrl(articleDTO.getContent()));
+        articleDTO.setCover(markdownUtils.getFirstAbsoluteImageUrl(articleDTO.getContent()));
         // 设置文章的发布时间
         articleDTO.setPublishedTime(LocalDateTime.now());
         // 保存文章
