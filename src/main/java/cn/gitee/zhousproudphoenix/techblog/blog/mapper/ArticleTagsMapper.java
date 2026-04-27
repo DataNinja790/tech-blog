@@ -15,8 +15,8 @@ public interface ArticleTagsMapper {
 
     /**
      * 删除指定文章的标签
-     * @param id
+     * @param articleId
      */
-    @Delete("delete from article_tags where article_id = #{id}")
-    void deleteArticleTags(Long id);
+    @Delete("delete from article_tags where article_id = #{articleId}")
+    void deleteArticleTags(Long articleId);
 }

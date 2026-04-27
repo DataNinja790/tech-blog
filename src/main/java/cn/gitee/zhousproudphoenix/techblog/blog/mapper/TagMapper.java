@@ -9,7 +9,6 @@ import java.util.List;
 
 @Mapper
 public interface TagMapper {
-
     /**
      * 查询所有标签和文章数量
      * @return
@@ -29,6 +28,11 @@ public interface TagMapper {
      */
     void updateIncrementArticleCount(List<Long> tags);
 
+    /**
+     * 根据文章id查询文章所有的标签
+     * @param id
+     * @return
+     */
     @Select("select id, tag_name from tag where id in (select tag_id from article_tags where article_id = #{id})")
     List<TagEntity> selectByArticleId(Long id);
 }

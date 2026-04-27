@@ -9,8 +9,6 @@ import java.util.List;
  */
 @Data
 public class ArticleTagsEntity {
-
-    private Long articleId;     // 文章id
-    private List<Long> tagIds;   // 标签id集合
-
+    private Long articleId;         // 文章id
+    private List<Long> tagIds;      // 标签id集合
 }

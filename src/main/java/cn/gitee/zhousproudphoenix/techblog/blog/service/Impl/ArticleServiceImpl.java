@@ -3,6 +3,8 @@ package cn.gitee.zhousproudphoenix.techblog.blog.service.Impl;
 import cn.gitee.zhousproudphoenix.techblog.blog.dto.ArticleDTO;
 import cn.gitee.zhousproudphoenix.techblog.blog.query.ArticlePageQuery;
 import cn.gitee.zhousproudphoenix.techblog.common.constant.ArticleConstant;
+import cn.gitee.zhousproudphoenix.techblog.common.domain.entity.TagEntity;
+import cn.gitee.zhousproudphoenix.techblog.common.exception.BusinessException;
 import cn.gitee.zhousproudphoenix.techblog.common.utils.MarkdownUtils;
 import cn.gitee.zhousproudphoenix.techblog.common.utils.TimeUtils;
 import cn.gitee.zhousproudphoenix.techblog.common.domain.entity.ArticleEntity;
@@ -163,9 +165,30 @@ public class ArticleServiceImpl implements ArticleService {
      * 根据文章id删除文章
      * @param id
      */
+    @Transactional(rollbackFor = Exception.class)
     @Override
     public void deleteArticle(Long id) {
+        // 根据文章id查询出文章信息
+        ArticleEntity articleEntity = articleMapper.getArticle(id);
+        if (articleEntity == null) {
+            throw new BusinessException("删除的文章不存在");
+        }
+        // 判断删除的文章有没有副本，如果有，则把副本取消，修改状态成不是副本
+        Long articleCopyId = articleMapper.selectByOriginalId(id);
+        if (articleCopyId != null) {
+            articleMapper.updateArticleOriginnalId(articleCopyId);
+        }
+        // 删除文章
         articleMapper.deleteArticle(id);
+        List<TagEntity> tags = tagMapper.selectByArticleId(id);
+        // 判断该文章是否有标签
+        if (tags != null && !tags.isEmpty()) {
+            List<Long> tagIdList = tags.stream().map(TagEntity::getId).toList();
+            // 减少标签所被使用的数量
+            tagMapper.updateDecrementArticleCount(tagIdList);
+            // 删除文章的标签
+            articleTagsMapper.deleteArticleTags(id);
+        }
     }
 
     /**
@@ -191,7 +214,7 @@ public class ArticleServiceImpl implements ArticleService {
      * @param id
      */
     @Override
-    public void addArticleComment(Long id) {
+    public void addArticleCollect(Long id) {
         articleMapper.updateArticleCollect(id, 1L);
     }
 
@@ -200,9 +223,66 @@ public class ArticleServiceImpl implements ArticleService {
      * @param id
      */
     @Override
-    public void desArticleComment(Long id) {
+    public void desArticleCollect(Long id) {
         articleMapper.updateArticleCollect(id, -1L);
     }
 
+    /**
+     * 减少文章评论数
+     * @param id 文章id
+     * @param commentCount 减少的评论数
+     */
+    @Override
+    public void desArticleComment(Long id, Long commentCount) {
+        articleMapper.updateDesArticleCommentCount(id, commentCount);
+    }
 
+    /**
+     * 编辑已发布的文章，核心是生成已发布文章的副本，返回副本id
+     * @param id
+     * @return
+     */
+    @Transactional(rollbackFor = Exception.class)
+    @Override
+    public Long editArticle(Long id) {
+        Long originalId = articleMapper.selectByOriginalId(id);
+        // 如果已经生成过副本了，就直接返回
+        if (originalId != null) {
+            return originalId;
+        }
+        // 先查询出来已发布文章的信息
+        ArticleEntity articleEntity = articleMapper.getArticle(id);
+        // 设置副本的信息
+        articleEntity.setId(null);
+        articleEntity.setLikeCount(0);
+        articleEntity.setCommentCount(0);
+        articleEntity.setCollectCount(0);
+        articleEntity.setOriginalId(id);
+        articleEntity.setStatus(ArticleConstant.ARTICLE_STATUS_UNPUBLISHED);
+        articleEntity.setPublishedTime(null);
+        articleEntity.setCreateTime(LocalDateTime.now());
+        articleEntity.setUpdateTime(LocalDateTime.now());
+        // 生成副本
+        articleMapper.insertArticle(articleEntity);
+        return articleEntity.getId();
+    }
+
+    /**
+     * 获取最近发布的5篇文章
+     * @return
+     */
+    @Override
+    public List<ArticleDTO> getTop5ArticleList() {
+        List<ArticleEntity> articleEntityList = articleMapper.selectArticleTop5OrderByPublishTimeDesc();
+        return articleEntityList.stream().map(ArticleDTO::new).toList();
+    }
+
+    /**
+     * 给对应文章的评论数加一
+     * @param articleId 文章id
+     */
+    @Override
+    public void addArticleComment(Long articleId) {
+        articleMapper.updateAddArticleCommentCount(articleId, 1L);
+    }
 }

@@ -7,7 +7,8 @@ import java.time.LocalDateTime;
 @Data
 public class ArticleCommentVO {
     private Long id;                        // 主键id
-    private Long UserId;                    // 发布者id
+    private Boolean isCurrentUserComment;   // 是否是当前登录用户发布的评论
+    private Boolean isAdminComment;         // 是否是管理员发布的评论
     private String nickname;                // 发布者昵称
     private String avatar;                  // 发布者头像
     private String replyUserNickname;       // 被回复的用户昵称

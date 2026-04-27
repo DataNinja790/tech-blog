@@ -127,4 +127,32 @@ public class ArticleController {
         articleService.deleteArticle(id);
         return Result.success();
     }
+
+    /**
+     * 编辑已发布的文章，核心是生成已发布文章的副本，返回副本id
+     * @param id
+     * @return
+     */
+    @PreAuthorize("hasRole(T(cn.gitee.zhousproudphoenix.techblog.common.constant.LoginConstant).ROLE_ADMIN)")
+    @PostMapping("/generate/{id}")
+    public Result<Long> editArticle(@PathVariable Long id) {
+        log.info("生成id为{}已发布文章的副本", id);
+        return Result.success(articleService.editArticle(id));
+    }
+
+    /**
+     * 获取最近发布的5篇文章
+     * @return
+     */
+    @GetMapping("/Top5")
+    public Result<List<ArticleVO>> getTop5ArticleList() {
+        log.info("查询最近发布的5篇文章");
+        List<ArticleDTO> articleDTOList = articleService.getTop5ArticleList();
+        List<ArticleVO> articleVOList = articleDTOList.stream().map(articleDTO -> {
+            ArticleVO articleVO = new ArticleVO();
+            BeanUtils.copyProperties(articleDTO, articleVO);
+            return articleVO;
+        }).toList();
+        return Result.success(articleVOList);
+    }
 }

@@ -1,6 +1,7 @@
 package cn.gitee.zhousproudphoenix.techblog.blog.service.Impl;
 
 import cn.gitee.zhousproudphoenix.techblog.blog.dto.ArticleCommentDTO;
+import cn.gitee.zhousproudphoenix.techblog.blog.dto.CommentUpdateDTO;
 import cn.gitee.zhousproudphoenix.techblog.blog.dto.UserArticleActionDTO;
 import cn.gitee.zhousproudphoenix.techblog.blog.mapper.CommentMapper;
 import cn.gitee.zhousproudphoenix.techblog.blog.mapper.UserArticleActionMapper;
@@ -10,6 +11,7 @@ import cn.gitee.zhousproudphoenix.techblog.blog.service.ArticleService;
 import cn.gitee.zhousproudphoenix.techblog.blog.service.UserArticleActionService;
 import cn.gitee.zhousproudphoenix.techblog.common.domain.entity.CommentEntity;
 import cn.gitee.zhousproudphoenix.techblog.common.domain.entity.UserArticleActionEntity;
+import cn.gitee.zhousproudphoenix.techblog.common.exception.BusinessException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -59,7 +61,7 @@ public class UserArticleActionServiceImpl implements UserArticleActionService {
                 articleService.addArticleLike(articleId);
             }
             else {
-                articleService.addArticleComment(articleId);
+                articleService.addArticleCollect(articleId);
             }
         }
         else {
@@ -69,7 +71,7 @@ public class UserArticleActionServiceImpl implements UserArticleActionService {
                 articleService.desArticleLike(articleId);
             }
             else {
-                articleService.desArticleComment(articleId);
+                articleService.desArticleCollect(articleId);
             }
         }
     }
@@ -82,14 +84,19 @@ public class UserArticleActionServiceImpl implements UserArticleActionService {
     @Transactional(rollbackFor = Exception.class)
     @Override
     public Long comment(ArticleCommentDTO articleCommentDTO) {
-        log.info("articleCommentDTO:{}", articleCommentDTO);
         CommentEntity commentEntity = new CommentEntity();
         BeanUtils.copyProperties(articleCommentDTO, commentEntity);
-        log.info("commentEntity:{}", commentEntity);
+        // 如果当前评论是回复评论，则设置被回复人id
+        if (commentEntity.getReplyCommentId() != null) {
+            CommentEntity replyCommentEntity = commentMapper.selectById(commentEntity.getReplyCommentId());
+            commentEntity.setReplyUserId(replyCommentEntity.getUserId());
+        }
         // 设置发布时间
         commentEntity.setPublishTime(LocalDateTime.now());
         // 插入数据库
         commentMapper.insertComment(commentEntity);
+        // 给对应文章的评论数加一
+        articleService.addArticleComment(articleCommentDTO.getArticleId());
         return commentEntity.getId();
     }
 
@@ -101,9 +108,14 @@ public class UserArticleActionServiceImpl implements UserArticleActionService {
     public List<ArticleCommentDTO> listFatherComments(Long articleId) {
         List<CommentEntity> commentEntityList = commentMapper.selectFatherComment(articleId);
         List<ArticleCommentDTO> articleCommentDTOList = new ArrayList<>();
+        // 封装为DTO
         for (CommentEntity commentEntity : commentEntityList) {
             ArticleCommentDTO articleCommentDTO = new ArticleCommentDTO();
             BeanUtils.copyProperties(commentEntity, articleCommentDTO);
+            if ((Long.valueOf(1L)).equals(commentEntity.getUserId())) {
+                // 当前评论是管理员发的
+                articleCommentDTO.setIsAdminComment(true);
+            }
             articleCommentDTOList.add(articleCommentDTO);
         }
         return articleCommentDTOList;
@@ -126,6 +138,10 @@ public class UserArticleActionServiceImpl implements UserArticleActionService {
             if (!articleCommentDTOMap.containsKey(articleCommentDTO.getFatherCommentId())) {
                 articleCommentDTOMap.put(articleCommentDTO.getFatherCommentId(), new ArrayList<>());
             }
+            if ((Long.valueOf(1L)).equals(articleCommentDTO.getUserId())) {
+                // 当前评论是管理员发的
+                articleCommentDTO.setIsAdminComment(true);
+            }
             articleCommentDTOMap.get(articleCommentDTO.getFatherCommentId()).add(articleCommentDTO);
         }
         return articleCommentDTOMap;
@@ -142,5 +158,66 @@ public class UserArticleActionServiceImpl implements UserArticleActionService {
         userArticleActionQuery.setUserId(userId);
         userArticleActionQuery.setActionType(actionType);
         return userArticleActionMapper.selectByUserIdAndActionType(userArticleActionQuery);
+    }
+
+    /**
+     * 获取指定文章下指定用户的评论列表
+     * @param articleId
+     * @param userId
+     * @return
+     */
+    @Override
+    public List<Long> listCommentByArticleIdUserId(Long articleId, Long userId) {
+        return commentMapper.selectByArticleIdAndUserId(articleId, userId);
+    }
+
+    /**
+     * 用户修改评论内容
+     * @param commentUpdateDTO
+     */
+    @Transactional(rollbackFor = Exception.class)
+    @Override
+    public void updateComment(CommentUpdateDTO commentUpdateDTO) {
+        // 先查出这一条评论的信息
+        CommentEntity commentEntity = commentMapper.selectById(commentUpdateDTO.getCommentId());
+        // 修改的评论内容不是当前登录用户评论（防止用户攻击）
+        if (!commentEntity.getUserId().equals(commentUpdateDTO.getUserId())) {
+            throw new BusinessException("请不要修改非自己评论的评论内容");
+        }
+        // 先把信息完全复制
+        CommentEntity updateCommentEntity = new CommentEntity();
+        updateCommentEntity.setId(commentUpdateDTO.getCommentId());
+        // 设置要修改信息
+        updateCommentEntity.setCommentContent(commentUpdateDTO.getNewCommentContent());
+        updateCommentEntity.setPublishTime(LocalDateTime.now());
+        commentMapper.updateComment(updateCommentEntity);
+    }
+
+    /**
+     * 用户删除评论
+     * @param id
+     * @param userId
+     */
+    @Transactional(rollbackFor = Exception.class)
+    @Override
+    public void deleteComment(Long id, Long userId) {
+        // 先查出这一条评论的信息
+        CommentEntity commentEntity = commentMapper.selectById(id);
+        // 修改的评论内容不是当前登录用户评论（防止用户攻击）
+        if (!commentEntity.getUserId().equals(userId)) {
+            throw new BusinessException("请不要删除非自己评论");
+        }
+        Long deleteCommentCount = commentMapper.deleteById(id);
+        // 如果当前评论是父评论，则删除对应的子评论
+        if (commentEntity.getFatherCommentId() == null) {
+            // 删除所有以当前评论为父评论的子评论
+            deleteCommentCount += commentMapper.deleteByFatherCommentId(commentEntity.getId());
+        }
+        else {
+            // 设置所有回复该评论的回复评论id为null
+            commentMapper.updateReplyCommentIdToNullByReplyCommentId(commentEntity.getId());
+        }
+        // 减少对应文章的评论数量
+        articleService.desArticleComment(commentEntity.getArticleId(), deleteCommentCount);
     }
 }

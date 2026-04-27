@@ -1,9 +1,11 @@
 package cn.gitee.zhousproudphoenix.techblog.blog.controller;
 
 import cn.gitee.zhousproudphoenix.techblog.blog.dto.ArticleCommentDTO;
+import cn.gitee.zhousproudphoenix.techblog.blog.dto.CommentUpdateDTO;
 import cn.gitee.zhousproudphoenix.techblog.blog.dto.UserArticleActionDTO;
 import cn.gitee.zhousproudphoenix.techblog.blog.dto.UserBaseDTO;
 import cn.gitee.zhousproudphoenix.techblog.blog.param.article.ArticleCommentParam;
+import cn.gitee.zhousproudphoenix.techblog.blog.param.article.CommentUpdateParam;
 import cn.gitee.zhousproudphoenix.techblog.blog.param.article.UserArticleActionParam;
 import cn.gitee.zhousproudphoenix.techblog.blog.service.UserArticleActionService;
 import cn.gitee.zhousproudphoenix.techblog.blog.service.UserService;
@@ -14,6 +16,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
@@ -94,8 +97,6 @@ public class UserArticleActionController {
         for (ArticleCommentDTO articleCommentDTO : articleCommentDTOList){
             ArticleCommentVO articleCommentVO = new ArticleCommentVO();
             BeanUtils.copyProperties(articleCommentDTO, articleCommentVO);
-            // 设置发布者id
-            articleCommentVO.setUserId(articleCommentDTO.getUserId());
             // 设置用户昵称
             articleCommentVO.setNickname(userBaseDTOMap.get(articleCommentDTO.getUserId()).getNickname());
             // 设置用户头像
@@ -112,8 +113,8 @@ public class UserArticleActionController {
      * @return
      */
     @GetMapping("/comments/child")
-    public Result<Map<Long, List<ArticleCommentVO>>> listChildComments(@RequestParam("articleId") Long articleId,
-                                                                       @RequestParam("fatherCommentIds") List<Long> fatherCommentIds) {
+    public Result<Map<Long, List<ArticleCommentVO>>> listChildComments(@RequestParam Long articleId,
+                                                                       @RequestParam List<Long> fatherCommentIds) {
         log.info("查询文章{}子评论：{}", articleId, fatherCommentIds);
         // 查询子评论
         Map<Long, List<ArticleCommentDTO>> map = userArticleActionService.listChildComments(articleId, fatherCommentIds);
@@ -136,7 +137,6 @@ public class UserArticleActionController {
         }
         Map<Long, UserBaseDTO> userBaseDTOMap = userService.getUsersById(userIds);
         Map<Long, UserBaseDTO> replyUserBaseDTOMap = userService.getUsersById(replyUserIds);
-        log.info("userBaseDTOMap:{}", userBaseDTOMap);
         // 循环每一个父id，并取出每个子评论列表，再循环子评论列表，并转换类型和封装数据
         Map<Long, List<ArticleCommentVO>> articleCommentVOMap = new HashMap<>();
         for (Long fatherCommentId : fatherCommentIds) {
@@ -161,5 +161,55 @@ public class UserArticleActionController {
         return Result.success(articleCommentVOMap);
     }
 
+    /**
+     * 获取指定文章下当前用户的评论列表
+     * @param articleId
+     * @return
+     */
+    @PreAuthorize("isAuthenticated()")
+    @GetMapping("/comments/user")
+    public Result<List<Long>> listCommentByArticleIdUserId(@RequestParam Long articleId) {
+        // 获取用户id
+        LoginUserDetails loginUserDetails = (LoginUserDetails) SecurityContextHolder
+                .getContext()
+                .getAuthentication()
+                .getPrincipal();
+        Long userId = loginUserDetails.getId();
+        log.info("用户{}查询文章id为{}", userId, articleId);
+        return Result.success(userArticleActionService.listCommentByArticleIdUserId(articleId, userId));
+    }
 
+    /**
+     * 用户修改评论内容
+     * @param commentUpdateParam
+     * @return
+     */
+    @PreAuthorize("isAuthenticated()")
+    @PostMapping("/comment/update")
+    public Result updateComment(@RequestBody CommentUpdateParam commentUpdateParam, Authentication authentication) {
+        CommentUpdateDTO commentUpdateDTO = new CommentUpdateDTO();
+        BeanUtils.copyProperties(commentUpdateParam, commentUpdateDTO);
+        Long userId = ((LoginUserDetails) authentication.getPrincipal()).getId();
+        log.info("id为{}的用户修改了评论id为{}的内容为{}",
+                userId,
+                commentUpdateParam.getCommentId(),
+                commentUpdateParam.getNewCommentContent());
+        commentUpdateDTO.setUserId(userId);
+        userArticleActionService.updateComment(commentUpdateDTO);
+        return Result.success();
+    }
+
+    /**
+     * 用户删除评论
+     * @param id
+     * @return
+     */
+    @PreAuthorize("isAuthenticated()")
+    @DeleteMapping("/comment/{id}")
+    public Result deleteComment(@PathVariable Long id, Authentication authentication) {
+        Long userId = ((LoginUserDetails) authentication.getPrincipal()).getId();
+        log.info("id为{}的用户删除了id为{}的评论", userId, id);
+        userArticleActionService.deleteComment(id, userId);
+        return Result.success();
+    }
 }

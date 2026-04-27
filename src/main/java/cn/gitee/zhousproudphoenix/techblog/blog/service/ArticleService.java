@@ -3,8 +3,6 @@ package cn.gitee.zhousproudphoenix.techblog.blog.service;
 import cn.gitee.zhousproudphoenix.techblog.blog.dto.ArticleDTO;
 import cn.gitee.zhousproudphoenix.techblog.blog.query.ArticlePageQuery;
 import cn.gitee.zhousproudphoenix.techblog.common.domain.entity.ArticleEntity;
-import org.apache.ibatis.annotations.Param;
-import org.apache.ibatis.annotations.Update;
 
 import java.util.List;
 
@@ -58,11 +56,37 @@ public interface ArticleService {
      * 加一收藏数
      * @param id
      */
-    void addArticleComment(Long id);
+    void addArticleCollect(Long id);
 
     /**
      * 减一收藏数
      * @param id
      */
-    void desArticleComment(Long id);
+    void desArticleCollect(Long id);
+
+    /**
+     * 减少文章评论数
+     * @param id 文章id
+     * @param commentCount 减少的评论数
+     */
+    void desArticleComment(Long id, Long commentCount);
+
+    /**
+     * 编辑已发布的文章，核心是生成已发布文章的副本，返回副本id
+     * @param id
+     * @return
+     */
+    Long editArticle(Long id);
+
+    /**
+     * 获取最近发布的5篇文章
+     * @return
+     */
+    List<ArticleDTO> getTop5ArticleList();
+
+    /**
+     * 给对应文章的评论数加一
+     * @param articleId 文章id
+     */
+    void addArticleComment(Long articleId);
 }

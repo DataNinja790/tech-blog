@@ -28,6 +28,34 @@
 
     </insert>
 
+    <update id="updateComment">
+            UPDATE comment
+            <set>
+                <if test="articleId != null">
+                    article_id = #{articleId},
+                </if>
+                <if test="userId != null">
+                    user_id = #{userId},
+                </if>
+                <if test="commentContent != null and commentContent != ''">
+                    comment_content = #{commentContent},
+                </if>
+                <if test="fatherCommentId != null">
+                    father_comment_id = #{fatherCommentId},
+                </if>
+                <if test="replyUserId != null">
+                    reply_user_id = #{replyUserId},
+                </if>
+                <if test="replyCommentId != null">
+                    reply_comment_id = #{replyCommentId},
+                </if>
+                <if test="publishTime != null">
+                    publish_time = #{publishTime},
+                </if>
+            </set>
+            WHERE id = #{id}
+    </update>
+
     <select id="selectByArticleIdAndFatherCommentIds"
             resultType="cn.gitee.zhousproudphoenix.techblog.blog.dto.ArticleCommentDTO">
         select
