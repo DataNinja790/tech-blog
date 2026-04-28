@@ -6,7 +6,9 @@ import cn.gitee.zhousproudphoenix.techblog.blog.service.UserArticleActionService
 import cn.gitee.zhousproudphoenix.techblog.blog.service.UserService;
 import cn.gitee.zhousproudphoenix.techblog.blog.vo.MessageVO;
 import cn.gitee.zhousproudphoenix.techblog.common.domain.security.LoginUserDetails;
+import cn.gitee.zhousproudphoenix.techblog.common.exception.BusinessException;
 import cn.gitee.zhousproudphoenix.techblog.common.result.Result;
+import cn.gitee.zhousproudphoenix.techblog.common.utils.TextViolationCheckerUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,6 +30,9 @@ public class UserController {
 
     @Autowired
     private MessageService messageService;
+
+    @Autowired
+    private TextViolationCheckerUtils textViolationCheckerUtils;
 
     /**
      * 获取指定用户的点赞了的文章id列表
@@ -56,6 +61,10 @@ public class UserController {
     @PostMapping("/message")
     public Result publishMessage(@RequestBody String message) {
         log.info("发布留言：{}", message);
+        // 检测发言是否违规
+        if (textViolationCheckerUtils.isViolated(message)) {
+            throw new BusinessException("检测到评论有敏感字段，请文明发言");
+        }
         messageService.publishMessage(message);
         return Result.success();
     }

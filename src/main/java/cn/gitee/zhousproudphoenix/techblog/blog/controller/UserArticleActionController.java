@@ -11,7 +11,9 @@ import cn.gitee.zhousproudphoenix.techblog.blog.service.UserArticleActionService
 import cn.gitee.zhousproudphoenix.techblog.blog.service.UserService;
 import cn.gitee.zhousproudphoenix.techblog.blog.vo.ArticleCommentVO;
 import cn.gitee.zhousproudphoenix.techblog.common.domain.security.LoginUserDetails;
+import cn.gitee.zhousproudphoenix.techblog.common.exception.BusinessException;
 import cn.gitee.zhousproudphoenix.techblog.common.result.Result;
+import cn.gitee.zhousproudphoenix.techblog.common.utils.TextViolationCheckerUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,6 +36,9 @@ public class UserArticleActionController {
 
     @Autowired
     private UserService userService;
+
+    @Autowired
+    private TextViolationCheckerUtils textViolationCheckerUtils;
 
     /**
      * 用户点赞，收藏
@@ -66,6 +71,10 @@ public class UserArticleActionController {
     @PostMapping("/comment")
     public Result<Long> comment(@RequestBody ArticleCommentParam articleCommentParam) {
         log.info("发布评论：{}", articleCommentParam);
+        // 检测发言是否违规
+        if (textViolationCheckerUtils.isViolated(articleCommentParam.getCommentContent())) {
+            throw new BusinessException("检测到评论有敏感字段，请文明发言");
+        }
         // 获取用户id
         LoginUserDetails loginUserDetails = (LoginUserDetails) SecurityContextHolder
                 .getContext()
@@ -186,6 +195,10 @@ public class UserArticleActionController {
     @PreAuthorize("isAuthenticated()")
     @PostMapping("/comment/update")
     public Result updateComment(@RequestBody CommentUpdateParam commentUpdateParam, Authentication authentication) {
+        // 检测发言是否违规
+        if (textViolationCheckerUtils.isViolated(commentUpdateParam.getNewCommentContent())) {
+            throw new BusinessException("检测到评论有敏感字段，请文明发言");
+        }
         CommentUpdateDTO commentUpdateDTO = new CommentUpdateDTO();
         BeanUtils.copyProperties(commentUpdateParam, commentUpdateDTO);
         Long userId = ((LoginUserDetails) authentication.getPrincipal()).getId();
