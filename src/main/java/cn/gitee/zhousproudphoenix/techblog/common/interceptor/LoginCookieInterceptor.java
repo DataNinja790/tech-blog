@@ -1,21 +1,19 @@
 package cn.gitee.zhousproudphoenix.techblog.common.interceptor;
 
 import cn.gitee.zhousproudphoenix.techblog.blog.vo.UserVO;
-import cn.gitee.zhousproudphoenix.techblog.common.constant.CommonConstant;
 import cn.gitee.zhousproudphoenix.techblog.common.constant.LoginConstant;
 import cn.gitee.zhousproudphoenix.techblog.common.result.Result;
 import cn.gitee.zhousproudphoenix.techblog.common.utils.CookieUtils;
 import cn.gitee.zhousproudphoenix.techblog.common.utils.JwtUtils;
-import cn.gitee.zhousproudphoenix.techblog.config.properties.AccessTokenProperties;
-import cn.gitee.zhousproudphoenix.techblog.config.properties.CookieProperties;
-import cn.gitee.zhousproudphoenix.techblog.config.properties.RefreshTokenProperties;
+import cn.gitee.zhousproudphoenix.techblog.common.config.properties.AccessTokenProperties;
+import cn.gitee.zhousproudphoenix.techblog.common.config.properties.CookieProperties;
+import cn.gitee.zhousproudphoenix.techblog.common.config.properties.RefreshTokenProperties;
 import io.jsonwebtoken.Claims;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.MethodParameter;
 import org.springframework.http.MediaType;
-import org.springframework.http.StreamingHttpOutputMessage;
 import org.springframework.http.converter.HttpMessageConverter;
 import org.springframework.http.server.ServerHttpRequest;
 import org.springframework.http.server.ServerHttpResponse;

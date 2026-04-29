@@ -1,7 +1,7 @@
 package cn.gitee.zhousproudphoenix.techblog.blog.service.Impl;
 
 import cn.gitee.zhousproudphoenix.techblog.blog.dto.MessageDTO;
-import cn.gitee.zhousproudphoenix.techblog.blog.mapper.MessageMapper;
+import cn.gitee.zhousproudphoenix.techblog.blog.mapper.MessagesMapper;
 import cn.gitee.zhousproudphoenix.techblog.blog.service.MessageService;
 import cn.gitee.zhousproudphoenix.techblog.common.domain.entity.MessageEntity;
 import org.springframework.beans.BeanUtils;
@@ -14,7 +14,7 @@ import java.util.List;
 @Service
 public class MessageServiceImpl implements MessageService {
     @Autowired
-    private MessageMapper messageMapper;
+    private MessagesMapper messagesMapper;
 
     /**
      * 发布留言
@@ -25,7 +25,7 @@ public class MessageServiceImpl implements MessageService {
         MessageEntity messageEntity = new MessageEntity();
         messageEntity.setContent(message);
         messageEntity.setPublishTime(LocalDateTime.now());
-        messageMapper.insert(messageEntity);
+        messagesMapper.insert(messageEntity);
     }
 
     /**
@@ -34,7 +34,7 @@ public class MessageServiceImpl implements MessageService {
      */
     @Override
     public List<MessageDTO> listMessage() {
-        List<MessageEntity> messageEntityList = messageMapper.selectAllMessage();
+        List<MessageEntity> messageEntityList = messagesMapper.selectAllMessage();
         List<MessageDTO> messageDTOList = messageEntityList.stream()
                 .map(messageEntity -> {
                     MessageDTO messageDTO = new MessageDTO();
@@ -52,6 +52,6 @@ public class MessageServiceImpl implements MessageService {
      */
     @Override
     public void deleteMessageById(Long id) {
-        messageMapper.deleteById(id);
+        messagesMapper.deleteById(id);
     }
 }

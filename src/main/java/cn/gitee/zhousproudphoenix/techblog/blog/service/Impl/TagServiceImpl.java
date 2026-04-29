@@ -1,7 +1,7 @@
 package cn.gitee.zhousproudphoenix.techblog.blog.service.Impl;
 
 import cn.gitee.zhousproudphoenix.techblog.blog.dto.TagDTO;
-import cn.gitee.zhousproudphoenix.techblog.blog.mapper.TagMapper;
+import cn.gitee.zhousproudphoenix.techblog.blog.mapper.TagsMapper;
 import cn.gitee.zhousproudphoenix.techblog.blog.service.TagService;
 import cn.gitee.zhousproudphoenix.techblog.common.domain.entity.TagEntity;
 import lombok.extern.slf4j.Slf4j;
@@ -16,7 +16,7 @@ import java.util.List;
 public class TagServiceImpl implements TagService {
 
     @Autowired
-    TagMapper tagMapper;
+    TagsMapper tagsMapper;
 
     /**
      * 查询所有标签和文章数量
@@ -25,7 +25,7 @@ public class TagServiceImpl implements TagService {
     @Override
     public List<TagDTO> listAllTags() {
         // 查询所有标签
-        List<TagEntity> tagEntityList = tagMapper.selectAllTags();
+        List<TagEntity> tagEntityList = tagsMapper.selectAllTags();
 
         log.info("全部标签数据库查询完毕：{}", tagEntityList.size());
 
@@ -44,7 +44,7 @@ public class TagServiceImpl implements TagService {
 
     @Override
     public List<TagDTO> listTagsByArticleId(Long id) {
-        List<TagEntity> tagEntityList = tagMapper.selectByArticleId(id);
+        List<TagEntity> tagEntityList = tagsMapper.selectByArticleId(id);
 
         // 转换为DTO并返回
         List<TagDTO> tagDTOList = new ArrayList<>();

@@ -3,12 +3,11 @@ package cn.gitee.zhousproudphoenix.techblog.blog.service;
 import cn.gitee.zhousproudphoenix.techblog.blog.dto.ArticleCommentDTO;
 import cn.gitee.zhousproudphoenix.techblog.blog.dto.CommentUpdateDTO;
 import cn.gitee.zhousproudphoenix.techblog.blog.dto.UserArticleActionDTO;
-import cn.gitee.zhousproudphoenix.techblog.blog.vo.ArticleCommentVO;
 
 import java.util.List;
 import java.util.Map;
 
-public interface UserArticleActionService {
+public interface ArticleUserLikeCollectMapper {
     /**
      * 用户点赞，收藏
      * @param userArticleActionDTO

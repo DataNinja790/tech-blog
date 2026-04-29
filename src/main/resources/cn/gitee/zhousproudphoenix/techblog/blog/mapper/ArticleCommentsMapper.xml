@@ -2,12 +2,12 @@
 <!DOCTYPE mapper
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="cn.gitee.zhousproudphoenix.techblog.blog.mapper.CommentMapper">
+<mapper namespace="cn.gitee.zhousproudphoenix.techblog.blog.mapper.ArticleCommentsMapper">
     <insert id="insertComment"
-            parameterType="cn.gitee.zhousproudphoenix.techblog.common.domain.entity.CommentEntity"
+            parameterType="cn.gitee.zhousproudphoenix.techblog.common.domain.entity.ArticleCommentEntity"
             useGeneratedKeys="true"
             keyProperty="id">
-        INSERT INTO comment (
+        INSERT INTO article_comments (
             article_id,
             user_id,
             comment_content,
@@ -17,19 +17,19 @@
             publish_time
         )
         VALUES (
-                #{articleId},
-                #{userId},
-                #{commentContent},
-                #{fatherCommentId},
-                #{replyUserId},
-                #{replyCommentId},
-                #{publishTime}
-        )
+                   #{articleId},
+                   #{userId},
+                   #{commentContent},
+                   #{fatherCommentId},
+                   #{replyUserId},
+                   #{replyCommentId},
+                   #{publishTime}
+               )
 
     </insert>
 
     <update id="updateComment">
-            UPDATE comment
+            UPDATE article_comments
             <set>
                 <if test="articleId != null">
                     article_id = #{articleId},
@@ -61,7 +61,7 @@
         select
             *
         from
-            comment
+            article_comments
         where
             article_id = #{articleId}
           and

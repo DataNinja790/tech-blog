@@ -7,7 +7,7 @@ import java.time.LocalDateTime;
  * 评论表
  */
 @Data
-public class CommentEntity {
+public class ArticleCommentEntity {
     private Long id;                    // 主键
     private Long articleId;             // 所属文章id
     private Long userId;                // 发布人id

@@ -9,13 +9,13 @@ public interface ArticleTagsMapper {
 
     /**
      * 保存文章的标签
-     * @param articleTagsEntity
+     * @param articleTagsEntity -- 文章对应标签对象
      */
     void insertArticleTags(ArticleTagsEntity articleTagsEntity);
 
     /**
      * 删除指定文章的标签
-     * @param articleId
+     * @param articleId -- 文章id
      */
     @Delete("delete from article_tags where article_id = #{articleId}")
     void deleteArticleTags(Long articleId);

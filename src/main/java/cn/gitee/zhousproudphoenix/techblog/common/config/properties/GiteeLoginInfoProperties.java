@@ -1,4 +1,4 @@
-package cn.gitee.zhousproudphoenix.techblog.config.properties;
+package cn.gitee.zhousproudphoenix.techblog.common.config.properties;
 
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;

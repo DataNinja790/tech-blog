@@ -4,6 +4,6 @@ import lombok.Data;
 
 @Data
 public class UserArticleActionParam {
-    private Long articleId;     // 文章id
-    private Integer actionType; // 操作类型
+    private Long articleId;         // 文章id
+    private Integer actionType;     // 操作类型
 }

@@ -2,7 +2,7 @@ package cn.gitee.zhousproudphoenix.techblog.blog.service.Impl;
 
 import cn.gitee.zhousproudphoenix.techblog.blog.dto.AdminLoginDTO;
 import cn.gitee.zhousproudphoenix.techblog.blog.dto.UserBaseDTO;
-import cn.gitee.zhousproudphoenix.techblog.blog.mapper.UserMapper;
+import cn.gitee.zhousproudphoenix.techblog.blog.mapper.UsersMapper;
 import cn.gitee.zhousproudphoenix.techblog.blog.service.LoginService;
 import cn.gitee.zhousproudphoenix.techblog.blog.service.LoginUserDetailsService;
 import cn.gitee.zhousproudphoenix.techblog.common.constant.LoginConstant;
@@ -10,9 +10,9 @@ import cn.gitee.zhousproudphoenix.techblog.common.domain.entity.UserEntity;
 import cn.gitee.zhousproudphoenix.techblog.common.domain.gitee.GiteeTokenResponse;
 import cn.gitee.zhousproudphoenix.techblog.common.domain.gitee.GiteeUserInfo;
 import cn.gitee.zhousproudphoenix.techblog.common.utils.JwtUtils;
-import cn.gitee.zhousproudphoenix.techblog.config.properties.AccessTokenProperties;
-import cn.gitee.zhousproudphoenix.techblog.config.properties.GiteeLoginInfoProperties;
-import cn.gitee.zhousproudphoenix.techblog.config.properties.RefreshTokenProperties;
+import cn.gitee.zhousproudphoenix.techblog.common.config.properties.AccessTokenProperties;
+import cn.gitee.zhousproudphoenix.techblog.common.config.properties.GiteeLoginInfoProperties;
+import cn.gitee.zhousproudphoenix.techblog.common.config.properties.RefreshTokenProperties;
 import cn.gitee.zhousproudphoenix.techblog.common.domain.security.LoginUserDetails;
 import io.jsonwebtoken.Claims;
 import lombok.extern.slf4j.Slf4j;
@@ -35,7 +35,7 @@ import static cn.gitee.zhousproudphoenix.techblog.common.constant.LoginConstant.
 @Service
 public class LoginServiceImpl implements LoginService {
     @Autowired
-    private UserMapper userMapper;
+    private UsersMapper usersMapper;
 
     @Autowired
     private AuthenticationManager authenticationManager;
@@ -79,7 +79,7 @@ public class LoginServiceImpl implements LoginService {
         log.info("登录的管理员id：{}", loginUserDetails.getId());
 
         // 更新最新登录时间
-        userMapper.updateLoginTime(loginUserDetails.getId());
+        usersMapper.updateLoginTime(loginUserDetails.getId());
 
         // 封装token要存储的信息
         Map<String, Object> claims = new HashMap<>();
@@ -165,7 +165,7 @@ public class LoginServiceImpl implements LoginService {
         log.info("giteeUserInfo: {}", giteeUserInfo);
 
         // 尝试获取当前用户的id，判断当前用户是否登录过
-        Long userId = userMapper.selectByOpenId(giteeUserInfo.getId());
+        Long userId = usersMapper.selectByOpenId(giteeUserInfo.getId());
         UserEntity userEntity = new UserEntity();
         // 用户昵称
         userEntity.setNickname(giteeUserInfo.getName());
@@ -179,14 +179,14 @@ public class LoginServiceImpl implements LoginService {
             // 用户权限
             userEntity.setRole(LoginConstant.ROLE_USER);
             // 第三方登录的openId
-            userEntity.setOpenid(giteeUserInfo.getId());
+            userEntity.setOpenId(giteeUserInfo.getId());
             // 当前用户是第一次登录，记录当前用户信息
-            userMapper.insertUser(userEntity);
+            usersMapper.insertUser(userEntity);
         }
         else {
             // 更新当前用户信息
             userEntity.setId(userId);
-            userMapper.updateUser(userEntity);
+            usersMapper.updateUser(userEntity);
         }
         // 生成accessToken
         Map<String, Object> claims = new HashMap<>();

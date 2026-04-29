@@ -10,6 +10,6 @@ public interface LoginUserDetailsService extends UserDetailsService {
      * @param id
      * @return
      */
-    public UserDetails loadUserById(Long id);
+    UserDetails loadUserById(Long id);
 
 }

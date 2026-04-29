@@ -9,21 +9,25 @@ import org.apache.ibatis.annotations.Select;
 import java.util.List;
 
 @Mapper
-public interface MessageMapper {
+public interface MessagesMapper {
     /**
      * 发布留言
-     * @param message
+     * @param messageEntity -- 留言对象
      */
-    @Insert("insert into message(content, publish_time) values(#{content}, #{publishTime})")
+    @Insert("insert into messages(content, publish_time) values(#{content}, #{publishTime})")
     void insert(MessageEntity messageEntity);
 
     /**
      * 查询所有留言
-     * @return
+     * @return -- 留言列表
      */
-    @Select("select * from message")
+    @Select("select * from messages")
     List<MessageEntity> selectAllMessage();
 
-    @Delete("delete from message where id = #{id}")
+    /**
+     * 根据留言id删除留言
+     * @param id -- 留言id
+     */
+    @Delete("delete from messages where id = #{id}")
     void deleteById(Long id);
 }

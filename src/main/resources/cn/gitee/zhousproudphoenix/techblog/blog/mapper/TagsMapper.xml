@@ -2,10 +2,9 @@
 <!DOCTYPE mapper
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="cn.gitee.zhousproudphoenix.techblog.blog.mapper.TagMapper">
-
+<mapper namespace="cn.gitee.zhousproudphoenix.techblog.blog.mapper.TagsMapper">
     <update id="updateDecrementArticleCount">
-        update tag
+        update tags
         set article_count = article_count - 1
         where id in
               <foreach collection="tags" item="id" open="(" separator="," close=")">
@@ -14,7 +13,7 @@
     </update>
 
     <update id="updateIncrementArticleCount">
-        update tag
+        update tags
         set article_count = article_count + 1
         where id in
         <foreach collection="tags" item="id" open="(" separator="," close=")">

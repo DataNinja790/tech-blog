@@ -7,7 +7,7 @@ import cn.gitee.zhousproudphoenix.techblog.blog.dto.UserBaseDTO;
 import cn.gitee.zhousproudphoenix.techblog.blog.param.article.ArticleCommentParam;
 import cn.gitee.zhousproudphoenix.techblog.blog.param.article.CommentUpdateParam;
 import cn.gitee.zhousproudphoenix.techblog.blog.param.article.UserArticleActionParam;
-import cn.gitee.zhousproudphoenix.techblog.blog.service.UserArticleActionService;
+import cn.gitee.zhousproudphoenix.techblog.blog.service.ArticleUserLikeCollectMapper;
 import cn.gitee.zhousproudphoenix.techblog.blog.service.UserService;
 import cn.gitee.zhousproudphoenix.techblog.blog.vo.ArticleCommentVO;
 import cn.gitee.zhousproudphoenix.techblog.common.domain.security.LoginUserDetails;
@@ -32,7 +32,7 @@ import java.util.Map;
 @Slf4j
 public class UserArticleActionController {
     @Autowired
-    private UserArticleActionService userArticleActionService;
+    private ArticleUserLikeCollectMapper articleUserLikeCollectMapper;
 
     @Autowired
     private UserService userService;
@@ -58,7 +58,7 @@ public class UserArticleActionController {
                 .getAuthentication()
                 .getPrincipal();
         userArticleActionDTO.setUserId(loginUserDetails.getId());
-        userArticleActionService.articleAction(userArticleActionDTO);
+        articleUserLikeCollectMapper.articleAction(userArticleActionDTO);
         return Result.success();
     }
 
@@ -84,7 +84,7 @@ public class UserArticleActionController {
         BeanUtils.copyProperties(articleCommentParam, articleCommentDTO);
         // 用户id
         articleCommentDTO.setUserId(loginUserDetails.getId());
-        return Result.success(userArticleActionService.comment(articleCommentDTO));
+        return Result.success(articleUserLikeCollectMapper.comment(articleCommentDTO));
     }
 
     /**
@@ -94,7 +94,7 @@ public class UserArticleActionController {
     @GetMapping("/comments/father/{articleId}")
     public Result<List<ArticleCommentVO>> listFatherComments(@PathVariable Long articleId) {
         // 查询父评论
-        List<ArticleCommentDTO> articleCommentDTOList = userArticleActionService.listFatherComments(articleId);
+        List<ArticleCommentDTO> articleCommentDTOList = articleUserLikeCollectMapper.listFatherComments(articleId);
         // 查询每个父评论的用户信息
         List<ArticleCommentVO> articleCommentVOList = new ArrayList<>();
         List<Long> userIds = new ArrayList<>();
@@ -126,7 +126,7 @@ public class UserArticleActionController {
                                                                        @RequestParam List<Long> fatherCommentIds) {
         log.info("查询文章{}子评论：{}", articleId, fatherCommentIds);
         // 查询子评论
-        Map<Long, List<ArticleCommentDTO>> map = userArticleActionService.listChildComments(articleId, fatherCommentIds);
+        Map<Long, List<ArticleCommentDTO>> map = articleUserLikeCollectMapper.listChildComments(articleId, fatherCommentIds);
         log.info("map:{}", map);
         if (map == null || map.isEmpty()) {
             return Result.success();
@@ -184,7 +184,7 @@ public class UserArticleActionController {
                 .getPrincipal();
         Long userId = loginUserDetails.getId();
         log.info("用户{}查询文章id为{}", userId, articleId);
-        return Result.success(userArticleActionService.listCommentByArticleIdUserId(articleId, userId));
+        return Result.success(articleUserLikeCollectMapper.listCommentByArticleIdUserId(articleId, userId));
     }
 
     /**
@@ -207,7 +207,7 @@ public class UserArticleActionController {
                 commentUpdateParam.getCommentId(),
                 commentUpdateParam.getNewCommentContent());
         commentUpdateDTO.setUserId(userId);
-        userArticleActionService.updateComment(commentUpdateDTO);
+        articleUserLikeCollectMapper.updateComment(commentUpdateDTO);
         return Result.success();
     }
 
@@ -221,7 +221,7 @@ public class UserArticleActionController {
     public Result deleteComment(@PathVariable Long id, Authentication authentication) {
         Long userId = ((LoginUserDetails) authentication.getPrincipal()).getId();
         log.info("id为{}的用户删除了id为{}的评论", userId, id);
-        userArticleActionService.deleteComment(id, userId);
+        articleUserLikeCollectMapper.deleteComment(id, userId);
         return Result.success();
     }
 }

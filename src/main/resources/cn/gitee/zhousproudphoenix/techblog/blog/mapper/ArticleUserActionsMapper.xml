@@ -2,21 +2,21 @@
 <!DOCTYPE mapper
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="cn.gitee.zhousproudphoenix.techblog.blog.mapper.UserArticleActionMapper">
+<mapper namespace="cn.gitee.zhousproudphoenix.techblog.blog.mapper.ArticleUserActionsMapper">
     <insert id="insertUserArticleAction">
-        insert into user_article_action(user_id, article_id, action_type) values(#{userId}, #{articleId}, #{actionType})
+        insert into article_user_actions(user_id, article_id, action_type, create_time)
+        values(#{userId}, #{articleId}, #{actionType}, #{createTime})
     </insert>
-
 
     <select id="selectByUserIdAndArticleIdAndActionType" resultType="java.lang.Long">
         select id
-        from user_article_action
+        from article_user_actions
         where user_id = #{userId} and article_id = #{articleId} and action_type = #{actionType}
     </select>
 
     <select id="selectByUserIdAndActionType" resultType="java.lang.Long">
         select article_id
-        from user_article_action
+        from article_user_actions
         where user_id = #{userId} and action_type = #{actionType}
     </select>
 </mapper>

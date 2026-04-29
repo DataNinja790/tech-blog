@@ -2,13 +2,13 @@
 <!DOCTYPE mapper
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="cn.gitee.zhousproudphoenix.techblog.blog.mapper.UserMapper">
+<mapper namespace="cn.gitee.zhousproudphoenix.techblog.blog.mapper.UsersMapper">
     <insert id="insertUser">
-        INSERT INTO user
+        INSERT INTO users
         <trim prefix="(" suffix=")" suffixOverrides=",">
             <if test="nickname != null">nickname,</if>
             <if test="avatar != null">avatar,</if>
-            <if test="openid != null">openid,</if>
+            <if test="openid != null">open_id,</if>
             <if test="role != null">role,</if>
             <if test="loginType != null">login_type,</if>
             <if test="lastLoginTime != null">last_login_time,</if>
@@ -16,7 +16,7 @@
         <trim prefix="VALUES (" suffix=")" suffixOverrides=",">
             <if test="nickname != null">#{nickname},</if>
             <if test="avatar != null">#{avatar},</if>
-            <if test="openid != null">#{openid},</if>
+            <if test="openid != null">#{openId},</if>
             <if test="role != null">#{role},</if>
             <if test="loginType != null">#{loginType},</if>
             <if test="lastLoginTime != null">#{lastLoginTime},</if>
@@ -24,7 +24,7 @@
     </insert>
 
     <update id="updateUser">
-        UPDATE user
+        UPDATE users
         <set>
             <if test="nickname != null">nickname = #{nickname},</if>
             <if test="avatar != null">avatar = #{avatar},</if>
@@ -36,16 +36,11 @@
         </if>
     </update>
 
-
-    <select id="selectByNickname" resultType="cn.gitee.zhousproudphoenix.techblog.common.domain.entity.UserEntity">
-        SELECT id, avatar, password, role FROM user WHERE nickname = #{nickname} AND login_type = #{loginType}
-    </select>
-
     <select id="selectByIds" resultType="cn.gitee.zhousproudphoenix.techblog.common.domain.entity.UserEntity">
         select
             id, nickname, avatar
         from
-            user
+            users
         where
         id in <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
     </select>

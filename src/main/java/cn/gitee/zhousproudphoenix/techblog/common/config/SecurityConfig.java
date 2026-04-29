@@ -1,4 +1,4 @@
-package cn.gitee.zhousproudphoenix.techblog.config;
+package cn.gitee.zhousproudphoenix.techblog.common.config;
 
 import cn.gitee.zhousproudphoenix.techblog.common.filter.JwtAuthenticationFilter;
 import com.fasterxml.jackson.databind.ObjectMapper;

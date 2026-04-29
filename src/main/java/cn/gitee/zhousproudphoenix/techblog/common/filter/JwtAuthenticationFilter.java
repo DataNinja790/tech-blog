@@ -1,10 +1,8 @@
 package cn.gitee.zhousproudphoenix.techblog.common.filter;
 
 import cn.gitee.zhousproudphoenix.techblog.blog.service.LoginUserDetailsService;
-import cn.gitee.zhousproudphoenix.techblog.common.constant.LoginConstant;
-import cn.gitee.zhousproudphoenix.techblog.common.utils.CookieUtils;
 import cn.gitee.zhousproudphoenix.techblog.common.utils.JwtUtils;
-import cn.gitee.zhousproudphoenix.techblog.config.properties.AccessTokenProperties;
+import cn.gitee.zhousproudphoenix.techblog.common.config.properties.AccessTokenProperties;
 import io.jsonwebtoken.Claims;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;

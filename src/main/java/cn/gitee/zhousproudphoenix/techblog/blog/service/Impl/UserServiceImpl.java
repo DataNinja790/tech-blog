@@ -2,16 +2,14 @@ package cn.gitee.zhousproudphoenix.techblog.blog.service.Impl;
 
 import cn.gitee.zhousproudphoenix.techblog.blog.dto.UserAdminDTO;
 import cn.gitee.zhousproudphoenix.techblog.blog.dto.UserBaseDTO;
-import cn.gitee.zhousproudphoenix.techblog.blog.mapper.MessageMapper;
-import cn.gitee.zhousproudphoenix.techblog.common.domain.entity.MessageEntity;
+import cn.gitee.zhousproudphoenix.techblog.blog.mapper.MessagesMapper;
 import cn.gitee.zhousproudphoenix.techblog.common.domain.entity.UserEntity;
-import cn.gitee.zhousproudphoenix.techblog.blog.mapper.UserMapper;
+import cn.gitee.zhousproudphoenix.techblog.blog.mapper.UsersMapper;
 import cn.gitee.zhousproudphoenix.techblog.blog.service.UserService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -20,10 +18,10 @@ import java.util.Map;
 @Slf4j
 public class UserServiceImpl implements UserService {
     @Autowired
-    private UserMapper userMapper;
+    private UsersMapper usersMapper;
 
     @Autowired
-    private MessageMapper messageMapper;
+    private MessagesMapper messagesMapper;
 
     /**
      * 根据登录名查询用户信息
@@ -33,7 +31,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public UserAdminDTO getUserByUsername(String username) {
         // 根据登录名查询用户信息
-        UserEntity user = userMapper.selectByUsername(username);
+        UserEntity user = usersMapper.selectByUsername(username);
 
         // 用户不存在
         if (user == null) return null;
@@ -57,7 +55,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public UserBaseDTO getUserById(Long id) {
         // 根据用户id查询用户信息
-        UserEntity user = userMapper.selectById(id);
+        UserEntity user = usersMapper.selectById(id);
         // 封装用户信息并返回
         return UserBaseDTO.builder().
                 id(user.getId()).
@@ -75,7 +73,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public Map<Long, UserBaseDTO> getUsersById(List<Long> ids) {
         if (ids == null || ids.isEmpty()) return null;
-        List<UserEntity> userEntityList = userMapper.selectByIds(ids);
+        List<UserEntity> userEntityList = usersMapper.selectByIds(ids);
         Map<Long, UserBaseDTO> userBaseDTOMap = new HashMap<>();
         for (UserEntity userEntity : userEntityList) {
             UserBaseDTO userBaseDTO = UserBaseDTO.builder()

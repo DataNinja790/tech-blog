@@ -1,17 +1,13 @@
 package cn.gitee.zhousproudphoenix.techblog.common.utils;
 
-import cn.gitee.zhousproudphoenix.techblog.config.properties.CookieProperties;
-import cn.gitee.zhousproudphoenix.techblog.config.properties.RefreshTokenProperties;
+import cn.gitee.zhousproudphoenix.techblog.common.config.properties.CookieProperties;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
 import org.springframework.stereotype.Component;
-
-import java.time.Duration;
 
 @Slf4j
 @Component

@@ -8,8 +8,8 @@ import cn.gitee.zhousproudphoenix.techblog.blog.vo.UserVO;
 import cn.gitee.zhousproudphoenix.techblog.common.constant.LoginConstant;
 import cn.gitee.zhousproudphoenix.techblog.common.result.Result;
 import cn.gitee.zhousproudphoenix.techblog.common.utils.CookieUtils;
-import cn.gitee.zhousproudphoenix.techblog.config.properties.CookieProperties;
-import cn.gitee.zhousproudphoenix.techblog.config.properties.GiteeLoginInfoProperties;
+import cn.gitee.zhousproudphoenix.techblog.common.config.properties.CookieProperties;
+import cn.gitee.zhousproudphoenix.techblog.common.config.properties.GiteeLoginInfoProperties;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
@@ -17,8 +17,6 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import org.springframework.web.bind.annotation.*;
-
-import java.io.IOException;
 
 @RestController
 @RequestMapping("/api")
