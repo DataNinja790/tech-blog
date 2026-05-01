@@ -2,7 +2,7 @@ package cn.gitee.zhousproudphoenix.techblog.blog.service.Impl;
 
 import cn.gitee.zhousproudphoenix.techblog.blog.dto.AdminLoginDTO;
 import cn.gitee.zhousproudphoenix.techblog.blog.dto.UserBaseDTO;
-import cn.gitee.zhousproudphoenix.techblog.blog.mapper.UsersMapper;
+import cn.gitee.zhousproudphoenix.techblog.blog.mapper.UserMapper;
 import cn.gitee.zhousproudphoenix.techblog.blog.service.LoginService;
 import cn.gitee.zhousproudphoenix.techblog.blog.service.LoginUserDetailsService;
 import cn.gitee.zhousproudphoenix.techblog.common.constant.LoginConstant;
@@ -24,7 +24,6 @@ import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestClient;
-
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
@@ -35,7 +34,7 @@ import static cn.gitee.zhousproudphoenix.techblog.common.constant.LoginConstant.
 @Service
 public class LoginServiceImpl implements LoginService {
     @Autowired
-    private UsersMapper usersMapper;
+    private UserMapper userMapper;
 
     @Autowired
     private AuthenticationManager authenticationManager;
@@ -54,6 +53,10 @@ public class LoginServiceImpl implements LoginService {
 
     private RestClient restClient;
 
+    /**
+     * 构造器
+     * @param restClientBuilder
+     */
     public LoginServiceImpl(RestClient.Builder restClientBuilder) {
         this.restClient = restClientBuilder.build();
     }
@@ -79,7 +82,7 @@ public class LoginServiceImpl implements LoginService {
         log.info("登录的管理员id：{}", loginUserDetails.getId());
 
         // 更新最新登录时间
-        usersMapper.updateLoginTime(loginUserDetails.getId());
+        userMapper.updateLoginTime(loginUserDetails.getId());
 
         // 封装token要存储的信息
         Map<String, Object> claims = new HashMap<>();
@@ -165,7 +168,7 @@ public class LoginServiceImpl implements LoginService {
         log.info("giteeUserInfo: {}", giteeUserInfo);
 
         // 尝试获取当前用户的id，判断当前用户是否登录过
-        Long userId = usersMapper.selectByOpenId(giteeUserInfo.getId());
+        Long userId = userMapper.selectByOpenId(giteeUserInfo.getId());
         UserEntity userEntity = new UserEntity();
         // 用户昵称
         userEntity.setNickname(giteeUserInfo.getName());
@@ -181,12 +184,12 @@ public class LoginServiceImpl implements LoginService {
             // 第三方登录的openId
             userEntity.setOpenId(giteeUserInfo.getId());
             // 当前用户是第一次登录，记录当前用户信息
-            usersMapper.insertUser(userEntity);
+            userMapper.insertUser(userEntity);
         }
         else {
             // 更新当前用户信息
             userEntity.setId(userId);
-            usersMapper.updateUser(userEntity);
+            userMapper.updateUser(userEntity);
         }
         // 生成accessToken
         Map<String, Object> claims = new HashMap<>();
@@ -200,6 +203,4 @@ public class LoginServiceImpl implements LoginService {
                 .accessToken(accessToken)
                 .build();
     }
-
-
 }

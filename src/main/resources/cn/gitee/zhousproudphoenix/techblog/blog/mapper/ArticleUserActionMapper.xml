@@ -2,7 +2,7 @@
 <!DOCTYPE mapper
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="cn.gitee.zhousproudphoenix.techblog.blog.mapper.ArticleUserActionsMapper">
+<mapper namespace="cn.gitee.zhousproudphoenix.techblog.blog.mapper.ArticleUserActionMapper">
     <insert id="insertUserArticleAction">
         insert into article_user_actions(user_id, article_id, action_type, create_time)
         values(#{userId}, #{articleId}, #{actionType}, #{createTime})
@@ -18,5 +18,20 @@
         select article_id
         from article_user_actions
         where user_id = #{userId} and action_type = #{actionType}
+    </select>
+
+    <select id="countByArticleIdsAndActionType" resultType="java.util.Map">
+        select
+            article_id, count(*) as count
+        from
+            article_user_actions
+        where
+            article_id in
+            <foreach collection="articleIds" item="articleId" open="(" separator="," close=")">
+                #{articleId}
+            </foreach>
+            and action_type = #{actionType}
+        group by
+            article_id
     </select>
 </mapper>

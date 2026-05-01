@@ -4,6 +4,9 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.experimental.SuperBuilder;
 
+/**
+ * 管理员DTO
+ */
 @SuperBuilder
 @Data
 public class UserAdminDTO extends UserBaseDTO {

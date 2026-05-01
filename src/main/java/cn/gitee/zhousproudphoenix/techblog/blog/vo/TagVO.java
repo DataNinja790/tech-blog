@@ -7,6 +7,6 @@ public class TagVO {
 
     private Long id;
     private String tagName;
-    private Integer articleCount;
+    private Long articleCount;
 
 }

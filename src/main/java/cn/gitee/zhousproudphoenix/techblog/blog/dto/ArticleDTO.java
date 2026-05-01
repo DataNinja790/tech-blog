@@ -17,10 +17,10 @@ public class ArticleDTO {
     private String content;                  // 文章内容
     private String summary;                  // 文章摘要
     private String cover;                    // 文章封面
-    private Integer viewCount;               // 文章浏览数
-    private Integer likeCount;               // 文章点赞数
-    private Integer commentCount;            // 文章评论数
-    private Integer collectCount;            // 文章收藏数
+    private Long viewCount;                  // 文章浏览数
+    private Long likeCount;                  // 文章点赞数
+    private Long commentCount;               // 文章评论数
+    private Long collectCount;               // 文章收藏数
     private Long originalId;                 // 如果该文章是已发布的文章草稿，则指向已发布的文章，否则为空
     private Integer status;                  // 文章状态
     private LocalDateTime publishedTime;     // 发布时间

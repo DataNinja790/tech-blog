@@ -9,7 +9,7 @@ import org.apache.ibatis.annotations.Select;
 import java.util.List;
 
 @Mapper
-public interface MessagesMapper {
+public interface MessageMapper {
     /**
      * 发布留言
      * @param messageEntity -- 留言对象

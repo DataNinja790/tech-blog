@@ -3,6 +3,9 @@ package cn.gitee.zhousproudphoenix.techblog.blog.dto;
 import lombok.Data;
 import java.time.LocalDateTime;
 
+/**
+ * 文章评论详情DTO
+ */
 @Data
 public class ArticleCommentDTO {
     private Long id;                        // 主键

@@ -4,6 +4,9 @@ import lombok.Data;
 
 import java.time.LocalDateTime;
 
+/**
+ * 留言详情DTO
+ */
 @Data
 public class MessageDTO {
     private Long id;                    // 主键

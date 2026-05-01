@@ -1,17 +1,18 @@
 package cn.gitee.zhousproudphoenix.techblog.blog.mapper;
 
-import cn.gitee.zhousproudphoenix.techblog.common.domain.entity.ArticleTagsEntity;
+import cn.gitee.zhousproudphoenix.techblog.common.domain.entity.ArticleTagEntity;
 import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Mapper;
 
-@Mapper
-public interface ArticleTagsMapper {
+import java.util.List;
 
+@Mapper
+public interface ArticleTagMapper {
     /**
      * 保存文章的标签
-     * @param articleTagsEntity -- 文章对应标签对象
+     * @param articleTagEntityList -- 文章对应标签对象列表
      */
-    void insertArticleTags(ArticleTagsEntity articleTagsEntity);
+    void insertArticleTags(List<ArticleTagEntity> articleTagEntityList);
 
     /**
      * 删除指定文章的标签

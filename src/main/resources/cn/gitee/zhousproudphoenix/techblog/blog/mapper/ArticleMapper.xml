@@ -2,7 +2,7 @@
 <!DOCTYPE mapper
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="cn.gitee.zhousproudphoenix.techblog.blog.mapper.ArticlesMapper">
+<mapper namespace="cn.gitee.zhousproudphoenix.techblog.blog.mapper.ArticleMapper">
     <insert id="insertArticle" useGeneratedKeys="true" keyProperty="id">
         insert into articles
             <trim prefix="(" suffix=")" suffixOverrides=",">
@@ -47,9 +47,9 @@
     <select id="selectByTitleAndTagsAndStatus"
             resultType="cn.gitee.zhousproudphoenix.techblog.common.domain.entity.ArticleEntity">
         select
-            id, title, summary, cover, view_count, like_count, comment_count, collect_count, published_time
+            id, title, summary, cover, published_time
         from
-            articles
+            articles as a
         <where>
             <if test='title != null and title.trim() != ""'>
                 title like concat('%', #{title}, '%')
@@ -70,5 +70,4 @@
                 update_time desc
              </if>
     </select>
-
 </mapper>

@@ -2,7 +2,7 @@
 <!DOCTYPE mapper
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="cn.gitee.zhousproudphoenix.techblog.blog.mapper.UsersMapper">
+<mapper namespace="cn.gitee.zhousproudphoenix.techblog.blog.mapper.UserMapper">
     <insert id="insertUser">
         INSERT INTO users
         <trim prefix="(" suffix=")" suffixOverrides=",">

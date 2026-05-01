@@ -8,7 +8,7 @@ import org.apache.ibatis.annotations.Update;
 import java.util.List;
 
 @Mapper
-public interface UsersMapper {
+public interface UserMapper {
     /**
      * 修改最新登录时间
      * @param id -- 用户id

@@ -4,6 +4,9 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.experimental.SuperBuilder;
 
+/**
+ * 用户基本信息DTO
+ */
 @SuperBuilder
 @Data
 public class UserBaseDTO {

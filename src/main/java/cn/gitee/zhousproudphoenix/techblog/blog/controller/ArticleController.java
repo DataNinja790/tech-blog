@@ -87,26 +87,24 @@ public class ArticleController {
 
     /**
      * 分页查询文章，条件：标题，标签，是否发布
-     * @param query
+     * @param articlePageQuery
      * @return
      */
     @GetMapping("/list")
-    public Result<ArticlePageVO> pageList(ArticlePageQuery query) {
-        log.info("分页条件查询文章：{}", query);
+    public Result<ArticlePageVO> pageList(ArticlePageQuery articlePageQuery) {
+        log.info("分页条件查询文章：{}", articlePageQuery);
         // 如果没有设置要查询的文章状态，默认是查已发布
-        if (query.getStatus() == null) {
-            query.setStatus(ArticleConstant.ARTICLE_STATUS_PUBLISHED);
+        if (articlePageQuery.getStatus() == null) {
+            articlePageQuery.setStatus(ArticleConstant.ARTICLE_STATUS_PUBLISHED);
         }
-        List<ArticleEntity> articleEntityList = articleService.pageList(query);
-
+        List<ArticleDTO> articleDTOList = articleService.pageList(articlePageQuery);
         // 转换数据为分页数据
-        Page<ArticleEntity> page = (Page<ArticleEntity>) articleEntityList;
-
+        Page<ArticleDTO> page = (Page<ArticleDTO>) articleDTOList;
         // 转换成ArticlePageVO.Item的集合
         List<ArticlePageVO.Item> articlePageVOItemList = new ArrayList<>();
-        for (ArticleEntity articleEntity : articleEntityList) {
+        for (ArticleDTO articleDTO : articleDTOList) {
             ArticlePageVO.Item item = new ArticlePageVO.Item();
-            BeanUtils.copyProperties(articleEntity, item);
+            BeanUtils.copyProperties(articleDTO, item);
             articlePageVOItemList.add(item);
         }
         ArticlePageVO articlePageVO = new ArticlePageVO(articlePageVOItemList, page.getTotal());

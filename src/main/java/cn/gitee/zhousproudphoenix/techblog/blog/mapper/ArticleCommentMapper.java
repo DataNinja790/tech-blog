@@ -6,14 +6,28 @@ import cn.gitee.zhousproudphoenix.techblog.common.domain.entity.ArticleCommentEn
 import org.apache.ibatis.annotations.*;
 
 import java.util.List;
+import java.util.Map;
 
 @Mapper
-public interface ArticleCommentsMapper {
+public interface ArticleCommentMapper {
     /**
      * 插入评论
      * @param articleCommentEntity 评论对象
      */
     void insertComment(ArticleCommentEntity articleCommentEntity);
+
+    /**
+     * 修改评论内容
+     * @param updateArticleCommentEntity -- 评论对象
+     */
+    void updateComment(ArticleCommentEntity updateArticleCommentEntity);
+
+    /**
+     * 删除评论
+     * @param id -- 评论id
+     */
+    @Delete("delete from article_comments where id = #{id}")
+    Long deleteById(Long id);
 
     /**
      * 获取所有父评论
@@ -47,25 +61,12 @@ public interface ArticleCommentsMapper {
     ArticleCommentEntity selectById(Long id);
 
     /**
-     * 修改评论内容
-     * @param updateArticleCommentEntity -- 评论对象
-     */
-    void updateComment(ArticleCommentEntity updateArticleCommentEntity);
-
-    /**
-     * 删除评论
-     * @param id -- 评论id
-     */
-    @Delete("delete from article_comments where id = #{id}")
-    Long deleteById(Long id);
-
-    /**
      * 根据父评论id删除子评论
      * @param fatherCommentId -- 父评论id
      * @return -- 被删除的评论数
      */
     @Delete("delete from article_comments where reply_comment_id = #{fatherCommentId}")
-    int deleteByFatherCommentId(Long fatherCommentId);
+    void deleteByFatherCommentId(Long fatherCommentId);
 
     /**
      * 设置所有被回复评论id为replyCommentId的评论的回复评论id为null
@@ -73,4 +74,12 @@ public interface ArticleCommentsMapper {
      */
     @Update("update article_comments set reply_comment_id = null where reply_comment_id = #{replyCommentId}")
     void updateReplyCommentIdToNullByReplyCommentId(Long replyCommentId);
+
+    /**
+     * 根据文章id列表，批量查询文章的评论数
+     * @param articleIds -- 文章id列表
+     * @return -- 文章id为键，每一列数据为值
+     */
+    @MapKey("articleId")
+    List<Map<String, Object>> countByArticleIds(List<Long> articleIds);
 }

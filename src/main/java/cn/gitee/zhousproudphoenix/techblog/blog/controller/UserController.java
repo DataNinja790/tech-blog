@@ -2,7 +2,7 @@ package cn.gitee.zhousproudphoenix.techblog.blog.controller;
 
 import cn.gitee.zhousproudphoenix.techblog.blog.dto.MessageDTO;
 import cn.gitee.zhousproudphoenix.techblog.blog.service.MessageService;
-import cn.gitee.zhousproudphoenix.techblog.blog.service.ArticleUserLikeCollectMapper;
+import cn.gitee.zhousproudphoenix.techblog.blog.service.ArticleUserActionService;
 import cn.gitee.zhousproudphoenix.techblog.blog.service.UserService;
 import cn.gitee.zhousproudphoenix.techblog.blog.vo.MessageVO;
 import cn.gitee.zhousproudphoenix.techblog.common.domain.security.LoginUserDetails;
@@ -26,7 +26,7 @@ public class UserController {
     private UserService userService;
 
     @Autowired
-    private ArticleUserLikeCollectMapper articleUserLikeCollectMapper;
+    private ArticleUserActionService articleUserActionService;
 
     @Autowired
     private MessageService messageService;
@@ -48,7 +48,7 @@ public class UserController {
                 .getPrincipal();
         Long userId = loginUserDetails.getId();
         log.info("查询{}用户的actionType:{}", userId, actionType);
-        List<Long> articleIds = articleUserLikeCollectMapper.listUserLikedArticleIds(userId, actionType);
+        List<Long> articleIds = articleUserActionService.listUserLikedArticleIds(userId, actionType);
         log.info("用户操作{}：{}", actionType, articleIds);
         return Result.success(articleIds);
     }

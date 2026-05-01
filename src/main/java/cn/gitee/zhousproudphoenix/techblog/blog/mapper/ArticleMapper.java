@@ -7,7 +7,7 @@ import org.apache.ibatis.annotations.*;
 import java.util.List;
 
 @Mapper
-public interface ArticlesMapper {
+public interface ArticleMapper {
     /**
      * 保存文章
      * @param articleEntity -- 文章对象
@@ -63,36 +63,4 @@ public interface ArticlesMapper {
      */
     @Update("update articles set original_id = null where id = #{articleCopyId}")
     void updateArticleOriginalId(Long articleCopyId);
-
-    /**
-     * 文章点赞数修改
-     * @param id -- 文章id
-     * @param increment -- 增量，如果是点赞则传1，取消传-1
-     */
-    @Update("update articles set like_count = like_count + #{increment} where id = #{id}")
-    void updateArticleLike(@Param("id") Long id, @Param("increment") Long increment);
-
-    /**
-     * 文章收藏数修改
-     * @param id -- 文章id
-     * @param increment -- 增量，如果是收藏则传1，取消传-1
-     */
-    @Update("update articles set collect_count = collect_count + #{increment} where id = #{id}")
-    void updateArticleCollect(@Param("id") Long id, @Param("increment") Long increment);
-
-    /**
-     * 减少文章评论数
-     * @param id -- 文章id
-     * @param count -- 减少的评论数
-     */
-    @Update("update articles set comment_count = comment_count - #{count} where id = #{id}")
-    void updateDesArticleCommentCount(@Param("id") Long id, @Param("count") long count);
-
-    /**
-     * 增加文章评论数
-     * @param id -- 文章id
-     * @param count -- 增加的评论数
-     */
-    @Update("update articles set comment_count = comment_count + #{count} where id = #{id}")
-    void updateAddArticleCommentCount(@Param("id") Long id, @Param("count") long count);
 }
