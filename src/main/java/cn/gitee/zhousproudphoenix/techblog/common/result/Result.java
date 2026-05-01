@@ -1,7 +1,7 @@
 package cn.gitee.zhousproudphoenix.techblog.common.result;
 
 import lombok.Data;
-import static cn.gitee.zhousproudphoenix.techblog.common.constant.ResultCodeConstant.SUCCESS;
+import org.springframework.http.HttpStatus;
 
 @Data
 public class Result<T> {
@@ -15,14 +15,14 @@ public class Result<T> {
     private Result() {}
 
     public static <T> Result<T> success() {
-        Result<T> result = new Result<T>();
-        result.code = SUCCESS;
+        Result<T> result = new Result<>();
+        result.code = HttpStatus.OK.value();
         return result;
     }
 
     public static <T> Result<T> success(T data) {
-        Result<T> result = new Result<T>();
-        result.code = SUCCESS;
+        Result<T> result = new Result<>();
+        result.code = HttpStatus.OK.value();
         result.data = data;
         return result;
     }

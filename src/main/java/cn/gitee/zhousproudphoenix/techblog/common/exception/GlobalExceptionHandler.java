@@ -39,7 +39,7 @@ public class GlobalExceptionHandler {
         LoginUserDetails loginUserDetails = (LoginUserDetails) authentication.getPrincipal();
         // 打日志
         log.error("权限不足异常，用户id: {}", loginUserDetails.getId());
-        return Result.error(FORBIDDEN, PERMISSION_DENIED);
+        return Result.error(HttpStatus.FORBIDDEN.value(), PERMISSION_DENIED);
     }
 
     /**
@@ -73,7 +73,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(BusinessException.class)
     public Result businessException(BusinessException e) {
         log.error("业务异常：{}", e.getMessage());
-        return Result.error(BAD_REQUEST, e.getMessage());
+        return Result.error(HttpStatus.OK.value(), e.getMessage());
     }
 
     /**
@@ -85,7 +85,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(Exception.class)
     public Result exception(Exception e) {
         log.error("未知异常：{}", e.getMessage(), e);
-        return Result.error(ERROR, SYS_EXCEPTION_RETRY_TIP);
+        return Result.error(HttpStatus.INTERNAL_SERVER_ERROR.value(), SYS_EXCEPTION_RETRY_TIP);
     }
 
 }
