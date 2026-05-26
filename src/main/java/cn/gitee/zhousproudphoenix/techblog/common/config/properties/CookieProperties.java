@@ -12,4 +12,5 @@ public class CookieProperties {
     private String sameSite;
     private String path;
     private boolean httpOnly;
+    private int maxAge;
 }

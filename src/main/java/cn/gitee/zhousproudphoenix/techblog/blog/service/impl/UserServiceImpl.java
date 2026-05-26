@@ -1,8 +1,7 @@
-package cn.gitee.zhousproudphoenix.techblog.blog.service.Impl;
+package cn.gitee.zhousproudphoenix.techblog.blog.service.impl;
 
 import cn.gitee.zhousproudphoenix.techblog.blog.dto.UserAdminDTO;
 import cn.gitee.zhousproudphoenix.techblog.blog.dto.UserBaseDTO;
-import cn.gitee.zhousproudphoenix.techblog.blog.mapper.MessageMapper;
 import cn.gitee.zhousproudphoenix.techblog.common.domain.entity.UserEntity;
 import cn.gitee.zhousproudphoenix.techblog.blog.mapper.UserMapper;
 import cn.gitee.zhousproudphoenix.techblog.blog.service.UserService;

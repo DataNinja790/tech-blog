@@ -10,4 +10,6 @@ import org.springframework.stereotype.Component;
 public class RefreshTokenProperties {
     private String secret;
     private Long expire;
+    private String tokenToIdPrefix;
+    private String idToTokenPrefix;
 }

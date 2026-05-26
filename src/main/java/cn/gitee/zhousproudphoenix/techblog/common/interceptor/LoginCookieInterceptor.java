@@ -1,5 +1,6 @@
 package cn.gitee.zhousproudphoenix.techblog.common.interceptor;
 
+import cn.gitee.zhousproudphoenix.techblog.blog.service.TokenService;
 import cn.gitee.zhousproudphoenix.techblog.blog.vo.UserVO;
 import cn.gitee.zhousproudphoenix.techblog.common.constant.LoginConstant;
 import cn.gitee.zhousproudphoenix.techblog.common.result.Result;
@@ -31,10 +32,7 @@ import java.util.Map;
 @ControllerAdvice
 public class LoginCookieInterceptor implements ResponseBodyAdvice<Object> {
     @Autowired
-    private RefreshTokenProperties refreshTokenProperties;
-
-    @Autowired
-    private AccessTokenProperties accessTokenProperties;
+    private TokenService tokenService;
 
     @Autowired
     private CookieProperties cookieProperties;
@@ -68,26 +66,17 @@ public class LoginCookieInterceptor implements ResponseBodyAdvice<Object> {
             return body;
         }
         log.info("放置refreshToken");
-
         // 强转为Result<UserVO>，获取其中的accessToken
         Result<UserVO> user = (Result<UserVO>) body;
         if (user.getData() == null) {
             return body;
         }
         String accessToken = user.getData().getAccessToken();
-
         // 解析accessToken，获取用户id
-        Claims claims = JwtUtils.parseJWT(accessToken, accessTokenProperties.getSecret());
-        Long id = claims.get(LoginConstant.JWT_KEY_USER_ID, Long.class);
-        log.info("放置refreshToken用户id：{}", id);
-
+        Long userId = tokenService.getUserIdByAccessToken(accessToken);
+        log.info("放置refreshToken用户id：{}",  userId);
         // 生成refreshToken
-        Map<String, Object> map = new HashMap<>();
-        map.put(LoginConstant.JWT_KEY_USER_ID, id);
-        String refreshToken = JwtUtils.generateJwt(map,
-                refreshTokenProperties.getSecret(),
-                refreshTokenProperties.getExpire());
-
+        String refreshToken = tokenService.createRefreshToken(userId);
         // 判断类型是否是ServletServerHttpResponse对象
         if (response instanceof ServletServerHttpResponse servletResponse) {
             // 调用 getServletResponse() 获取原生对象
@@ -97,7 +86,7 @@ public class LoginCookieInterceptor implements ResponseBodyAdvice<Object> {
                     LoginConstant.REFRESH_TOKEN_KEY,
                     refreshToken,
                     cookieProperties,
-                    604800);
+                    cookieProperties.getMaxAge());
             log.info("放置成功：{}", response);
         }
         return body;

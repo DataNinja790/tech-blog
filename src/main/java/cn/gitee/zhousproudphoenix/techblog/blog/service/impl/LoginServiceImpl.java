@@ -1,10 +1,11 @@
-package cn.gitee.zhousproudphoenix.techblog.blog.service.Impl;
+package cn.gitee.zhousproudphoenix.techblog.blog.service.impl;
 
 import cn.gitee.zhousproudphoenix.techblog.blog.dto.AdminLoginDTO;
 import cn.gitee.zhousproudphoenix.techblog.blog.dto.UserBaseDTO;
 import cn.gitee.zhousproudphoenix.techblog.blog.mapper.UserMapper;
 import cn.gitee.zhousproudphoenix.techblog.blog.service.LoginService;
 import cn.gitee.zhousproudphoenix.techblog.blog.service.LoginUserDetailsService;
+import cn.gitee.zhousproudphoenix.techblog.blog.service.TokenService;
 import cn.gitee.zhousproudphoenix.techblog.common.constant.LoginConstant;
 import cn.gitee.zhousproudphoenix.techblog.common.domain.entity.UserEntity;
 import cn.gitee.zhousproudphoenix.techblog.common.domain.gitee.GiteeTokenResponse;
@@ -37,10 +38,13 @@ public class LoginServiceImpl implements LoginService {
     private UserMapper userMapper;
 
     @Autowired
-    private AuthenticationManager authenticationManager;
+    private LoginUserDetailsService loginUserDetailsService;
 
     @Autowired
-    private LoginUserDetailsService loginUserDetailsService;
+    private TokenService tokenService;
+
+    @Autowired
+    private AuthenticationManager authenticationManager;
 
     @Autowired
     private AccessTokenProperties accessTokenProperties;
@@ -62,6 +66,35 @@ public class LoginServiceImpl implements LoginService {
     }
 
     /**
+     * 根据refreshToken刷新accessToken
+     * @param refreshToken
+     * @return
+     */
+    @Override
+    public UserBaseDTO refreshAccessToken(String refreshToken) {
+        // 验证刷新refreshToken是否合法，如果不合法，抛出登录失效异常
+        Long userId = tokenService.getUserIdByRefreshToken(refreshToken);
+        if (userId == null) {
+            throw new AuthenticationCredentialsNotFoundException(LoginConstant.LOGIN_EXPIRED);
+        }
+        // 删除旧的accessToken和refreshToken
+        tokenService.deleteRefreshTokenByUserId(userId);
+        tokenService.deleteAccessTokenByUserId(userId);
+        // 生成新的accessToken
+        String accessToken = tokenService.createAccessToken(userId);
+        log.info("刷新accessToken成功：{}", accessToken);
+        // 根据用户id获取用户信息
+        LoginUserDetails loginUserDetails = (LoginUserDetails) loginUserDetailsService.loadUserById(userId);
+        // 封装信息并返回
+        return UserBaseDTO.builder().
+                nickname(loginUserDetails.getNickname()).
+                avatar(loginUserDetails.getAvatar()).
+                role(loginUserDetails.getRole()).
+                accessToken(accessToken).
+                build();
+    }
+
+    /**
      * 管理员登录
      * @param adminLoginDTO
      * @return 昵称，头像，权限
@@ -79,47 +112,9 @@ public class LoginServiceImpl implements LoginService {
         log.info("登录的管理员id：{}", loginUserDetails.getId());
         // 更新最新登录时间
         userMapper.updateLoginTime(loginUserDetails.getId());
-        // 封装token要存储的信息
-        Map<String, Object> claims = new HashMap<>();
-        claims.put(JWT_KEY_USER_ID, loginUserDetails.getId());
-        // 生成token
-        String secret = accessTokenProperties.getSecret();
-        Long expire = accessTokenProperties.getExpire();
-        String jwt = JwtUtils.generateJwt(claims, secret, expire);
+        // 根据用户id生成accessToken
+        String accessToken = tokenService.createAccessToken(loginUserDetails.getId());
         // 封装并返回管理员信息
-        return UserBaseDTO.builder().
-                nickname(loginUserDetails.getNickname()).
-                avatar(loginUserDetails.getAvatar()).
-                role(loginUserDetails.getRole()).
-                accessToken(jwt).
-                build();
-    }
-
-    /**
-     * 根据refreshToken刷新accessToken
-     * @param refreshToken
-     * @return
-     */
-    @Override
-    public UserBaseDTO refreshAccessToken(String refreshToken) {
-        // 验证刷新refreshToken是否合法，如果不合法，抛出登录失效异常
-        Claims claims = JwtUtils.parseJWT(refreshToken, refreshTokenProperties.getSecret());
-        log.info("刷新claims: {}", claims);
-        if (claims == null) {
-            throw new AuthenticationCredentialsNotFoundException(LoginConstant.LOGIN_EXPIRED);
-        }
-        // 生成新的accessToken
-        Long id = claims.get(JWT_KEY_USER_ID, Long.class);
-        Map<String, Object> map = new HashMap<>();
-        map.put(JWT_KEY_USER_ID, id);
-        String accessToken = JwtUtils.generateJwt(map,
-                accessTokenProperties.getSecret(),
-                accessTokenProperties.getExpire());
-
-        log.info("刷新accessToken成功：{}", accessToken);
-        // 获取用户信息
-        LoginUserDetails loginUserDetails = (LoginUserDetails) loginUserDetailsService.loadUserById(id);
-        // 封装信息并返回
         return UserBaseDTO.builder().
                 nickname(loginUserDetails.getNickname()).
                 avatar(loginUserDetails.getAvatar()).
@@ -175,6 +170,7 @@ public class LoginServiceImpl implements LoginService {
             log.info("插入新的gitee登录用户，用户信息是：{}", userEntity);
             // 当前用户是第一次登录，记录当前用户信息
             userMapper.insertUser(userEntity);
+            userId = userEntity.getId();
         }
         else {
             // 更新当前用户信息
@@ -183,9 +179,7 @@ public class LoginServiceImpl implements LoginService {
             userMapper.updateUser(userEntity);
         }
         // 生成accessToken
-        Map<String, Object> claims = new HashMap<>();
-        claims.put(JWT_KEY_USER_ID, userEntity.getId());
-        String accessToken = JwtUtils.generateJwt(claims, accessTokenProperties.getSecret(), accessTokenProperties.getExpire());
+        String accessToken = tokenService.createAccessToken(userId);
         // 封装用户信息并返回
         return UserBaseDTO.builder()
                 .nickname(giteeUserInfo.getName())

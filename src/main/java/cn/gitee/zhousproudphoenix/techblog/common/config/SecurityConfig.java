@@ -1,6 +1,6 @@
 package cn.gitee.zhousproudphoenix.techblog.common.config;
 
-import cn.gitee.zhousproudphoenix.techblog.common.filter.JwtAuthenticationFilter;
+import cn.gitee.zhousproudphoenix.techblog.common.filter.TokenAuthenticationFilter;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,7 +23,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 public class SecurityConfig {
 
     @Autowired
-    private JwtAuthenticationFilter jwtAuthenticationFilter;
+    private TokenAuthenticationFilter tokenAuthenticationFilter;
 
     @Autowired
     private ObjectMapper objectMapper;
@@ -46,7 +46,7 @@ public class SecurityConfig {
                 // 放行所有请求（开发阶段用）
                 .authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
                 // 添加jwt过滤器
-                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+                .addFilterBefore(tokenAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }
 

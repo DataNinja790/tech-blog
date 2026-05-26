@@ -1,7 +1,6 @@
-package cn.gitee.zhousproudphoenix.techblog.blog.service.Impl;
+package cn.gitee.zhousproudphoenix.techblog.blog.service.impl;
 
 import cn.gitee.zhousproudphoenix.techblog.blog.dto.ArticleUserActionDTO;
-import cn.gitee.zhousproudphoenix.techblog.blog.mapper.ArticleCommentMapper;
 import cn.gitee.zhousproudphoenix.techblog.blog.mapper.ArticleUserActionMapper;
 import cn.gitee.zhousproudphoenix.techblog.blog.query.ArticleUserActionQuery;
 import cn.gitee.zhousproudphoenix.techblog.blog.service.ArticleUserActionService;
@@ -13,7 +12,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;

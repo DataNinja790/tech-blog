@@ -1,4 +1,4 @@
-package cn.gitee.zhousproudphoenix.techblog.blog.service.Impl;
+package cn.gitee.zhousproudphoenix.techblog.blog.service.impl;
 
 import cn.gitee.zhousproudphoenix.techblog.blog.dto.UserAdminDTO;
 import cn.gitee.zhousproudphoenix.techblog.blog.dto.UserBaseDTO;
