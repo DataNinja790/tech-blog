@@ -24,9 +24,6 @@ public class ArticleUserActionServiceImpl implements ArticleUserActionService {
     @Autowired
     private ArticleUserActionMapper articleUserActionMapper;
 
-    @Autowired
-    private ArticleCommentMapper articleCommentMapper;
-
     /**
      * 用户点赞，收藏
      * @param articleUserActionDTO
@@ -47,6 +44,10 @@ public class ArticleUserActionServiceImpl implements ArticleUserActionService {
             articleUserActionEntity.setCreateTime(LocalDateTime.now());
             articleUserActionMapper.insertUserArticleAction(articleUserActionEntity);
         }
+        else {
+            // 用户以及点赞或收藏，则取消点赞或收藏
+            articleUserActionMapper.deleteUserArticleAction(id);
+        }
     }
 
     /**
@@ -60,17 +61,6 @@ public class ArticleUserActionServiceImpl implements ArticleUserActionService {
         articleUserActionQuery.setUserId(userId);
         articleUserActionQuery.setActionType(actionType);
         return articleUserActionMapper.selectByUserIdAndActionType(articleUserActionQuery);
-    }
-
-    /**
-     * 获取指定文章下指定用户的评论列表
-     * @param articleId
-     * @param userId
-     * @return
-     */
-    @Override
-    public List<Long> listCommentByArticleIdUserId(Long articleId, Long userId) {
-        return articleCommentMapper.selectByArticleIdAndUserId(articleId, userId);
     }
 
     /**
@@ -98,7 +88,7 @@ public class ArticleUserActionServiceImpl implements ArticleUserActionService {
      */
     @Override
     public Map<Long, Long> countByArticleIdsAndActionType(List<Long> articleIds, Integer actionType) {
-        if (articleIds == null || actionType == null) {
+        if (articleIds == null || actionType == null || articleIds.isEmpty()) {
             return Collections.emptyMap();
         }
         List<Map<String, Object>> list = articleUserActionMapper.countByArticleIdsAndActionType(articleIds, actionType);

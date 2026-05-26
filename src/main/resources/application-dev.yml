@@ -5,3 +5,7 @@ spring:
 
 cookie:
   secure: false
+
+login:
+  gitee:
+    redirect-uri: http://a4689c35.xq0.cn/login/wait

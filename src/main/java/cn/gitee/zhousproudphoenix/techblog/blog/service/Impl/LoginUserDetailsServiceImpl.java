@@ -21,7 +21,6 @@ import static cn.gitee.zhousproudphoenix.techblog.common.constant.LoginConstant.
 @Slf4j
 @Service
 public class LoginUserDetailsServiceImpl implements LoginUserDetailsService {
-
     @Autowired
     private UserService userService;
 

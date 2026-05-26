@@ -72,27 +72,20 @@ public class LoginServiceImpl implements LoginService {
         UsernamePasswordAuthenticationToken authRequest = new UsernamePasswordAuthenticationToken(
                 adminLoginDTO.getUsername(),
                 adminLoginDTO.getPassword());
-
         // 认证用户账号密码
         Authentication authentication = authenticationManager.authenticate(authRequest);
-
         // 获取用户信息
         LoginUserDetails loginUserDetails = (LoginUserDetails) authentication.getPrincipal();
-
         log.info("登录的管理员id：{}", loginUserDetails.getId());
-
         // 更新最新登录时间
         userMapper.updateLoginTime(loginUserDetails.getId());
-
         // 封装token要存储的信息
         Map<String, Object> claims = new HashMap<>();
         claims.put(JWT_KEY_USER_ID, loginUserDetails.getId());
-
         // 生成token
         String secret = accessTokenProperties.getSecret();
         Long expire = accessTokenProperties.getExpire();
         String jwt = JwtUtils.generateJwt(claims, secret, expire);
-
         // 封装并返回管理员信息
         return UserBaseDTO.builder().
                 nickname(loginUserDetails.getNickname()).
@@ -124,10 +117,8 @@ public class LoginServiceImpl implements LoginService {
                 accessTokenProperties.getExpire());
 
         log.info("刷新accessToken成功：{}", accessToken);
-
         // 获取用户信息
         LoginUserDetails loginUserDetails = (LoginUserDetails) loginUserDetailsService.loadUserById(id);
-
         // 封装信息并返回
         return UserBaseDTO.builder().
                 nickname(loginUserDetails.getNickname()).
@@ -157,7 +148,6 @@ public class LoginServiceImpl implements LoginService {
                 .body(GiteeTokenResponse.class);
         String giteeAccessToken = tokenResponse.getAccessToken();
         log.info("tokenResponse: {}", tokenResponse);
-
         // 根据accessToken获取用户信息
         String userInfoUrl = giteeLoginInfoProperties.getUserInfoUrl() + "?" +
                 "access_token=" + giteeAccessToken;
@@ -166,7 +156,6 @@ public class LoginServiceImpl implements LoginService {
                 .retrieve()
                 .body(GiteeUserInfo.class);
         log.info("giteeUserInfo: {}", giteeUserInfo);
-
         // 尝试获取当前用户的id，判断当前用户是否登录过
         Long userId = userMapper.selectByOpenId(giteeUserInfo.getId());
         UserEntity userEntity = new UserEntity();
@@ -183,11 +172,13 @@ public class LoginServiceImpl implements LoginService {
             userEntity.setRole(LoginConstant.ROLE_USER);
             // 第三方登录的openId
             userEntity.setOpenId(giteeUserInfo.getId());
+            log.info("插入新的gitee登录用户，用户信息是：{}", userEntity);
             // 当前用户是第一次登录，记录当前用户信息
             userMapper.insertUser(userEntity);
         }
         else {
             // 更新当前用户信息
+            log.info("登录过的gitee用户，用户信息是：{}", userEntity);
             userEntity.setId(userId);
             userMapper.updateUser(userEntity);
         }

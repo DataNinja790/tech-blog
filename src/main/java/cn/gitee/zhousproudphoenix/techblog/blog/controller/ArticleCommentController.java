@@ -2,11 +2,9 @@ package cn.gitee.zhousproudphoenix.techblog.blog.controller;
 
 import cn.gitee.zhousproudphoenix.techblog.blog.dto.ArticleCommentDTO;
 import cn.gitee.zhousproudphoenix.techblog.blog.dto.ArticleCommentUpdateDTO;
-import cn.gitee.zhousproudphoenix.techblog.blog.dto.ArticleUserActionDTO;
 import cn.gitee.zhousproudphoenix.techblog.blog.dto.UserBaseDTO;
 import cn.gitee.zhousproudphoenix.techblog.blog.param.article.ArticleCommentParam;
 import cn.gitee.zhousproudphoenix.techblog.blog.param.article.CommentUpdateParam;
-import cn.gitee.zhousproudphoenix.techblog.blog.param.article.UserArticleActionParam;
 import cn.gitee.zhousproudphoenix.techblog.blog.service.ArticleCommentService;
 import cn.gitee.zhousproudphoenix.techblog.blog.service.ArticleUserActionService;
 import cn.gitee.zhousproudphoenix.techblog.blog.service.UserService;
@@ -29,42 +27,14 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/api/article/action")
+@RequestMapping("/api/comment")
 @Slf4j
-public class UserArticleActionController {
-    @Autowired
-    private ArticleUserActionService articleUserActionService;
-
-    @Autowired
-    private UserService userService;
-
-    @Autowired
-    private TextViolationCheckerUtils textViolationCheckerUtils;
-
+public class ArticleCommentController {
     @Autowired
     private ArticleCommentService articleCommentService;
 
-    /**
-     * 用户点赞，收藏
-     * @param userArticleActionParam
-     * @return
-     */
-    @PreAuthorize("isAuthenticated()")
-    @PostMapping
-    public Result doArticleAction(@RequestBody UserArticleActionParam userArticleActionParam) {
-        log.info("用户操作了文章：{}", userArticleActionParam);
-        // 转换为DTO
-        ArticleUserActionDTO articleUserActionDTO = new ArticleUserActionDTO();
-        BeanUtils.copyProperties(userArticleActionParam, articleUserActionDTO);
-        // 获取用户id
-        LoginUserDetails loginUserDetails = (LoginUserDetails) SecurityContextHolder
-                .getContext()
-                .getAuthentication()
-                .getPrincipal();
-        articleUserActionDTO.setUserId(loginUserDetails.getId());
-        articleUserActionService.articleAction(articleUserActionDTO);
-        return Result.success();
-    }
+    @Autowired
+    private UserService userService;
 
     /**
      * 文章评论
@@ -72,11 +42,11 @@ public class UserArticleActionController {
      * @return
      */
     @PreAuthorize("isAuthenticated()")
-    @PostMapping("/comment")
+    @PostMapping
     public Result<Long> comment(@RequestBody ArticleCommentParam articleCommentParam) {
         log.info("发布评论：{}", articleCommentParam);
         // 检测发言是否违规
-        if (textViolationCheckerUtils.isViolated(articleCommentParam.getCommentContent())) {
+        if (TextViolationCheckerUtils.isViolated(articleCommentParam.getCommentContent())) {
             throw new BusinessException("检测到评论有敏感字段，请文明发言");
         }
         // 获取用户id
@@ -95,7 +65,7 @@ public class UserArticleActionController {
      * 获取所有父评论
      * @return
      */
-    @GetMapping("/comments/father/{articleId}")
+    @GetMapping("/father/{articleId}")
     public Result<List<ArticleCommentVO>> listFatherComments(@PathVariable Long articleId) {
         // 查询父评论
         List<ArticleCommentDTO> articleCommentDTOList = articleCommentService.listFatherComments(articleId);
@@ -125,7 +95,7 @@ public class UserArticleActionController {
      * @param fatherCommentIds
      * @return
      */
-    @GetMapping("/comments/child")
+    @GetMapping("/child")
     public Result<Map<Long, List<ArticleCommentVO>>> listChildComments(@RequestParam Long articleId,
                                                                        @RequestParam List<Long> fatherCommentIds) {
         log.info("查询文章{}子评论：{}", articleId, fatherCommentIds);
@@ -179,7 +149,7 @@ public class UserArticleActionController {
      * @return
      */
     @PreAuthorize("isAuthenticated()")
-    @GetMapping("/comments/user")
+    @GetMapping("/user")
     public Result<List<Long>> listCommentByArticleIdUserId(@RequestParam Long articleId) {
         // 获取用户id
         LoginUserDetails loginUserDetails = (LoginUserDetails) SecurityContextHolder
@@ -188,7 +158,7 @@ public class UserArticleActionController {
                 .getPrincipal();
         Long userId = loginUserDetails.getId();
         log.info("用户{}查询文章id为{}", userId, articleId);
-        return Result.success(articleUserActionService.listCommentByArticleIdUserId(articleId, userId));
+        return Result.success(articleCommentService.listCommentByArticleIdUserId(articleId, userId));
     }
 
     /**
@@ -197,10 +167,10 @@ public class UserArticleActionController {
      * @return
      */
     @PreAuthorize("isAuthenticated()")
-    @PostMapping("/comment/update")
+    @PutMapping
     public Result updateComment(@RequestBody CommentUpdateParam commentUpdateParam, Authentication authentication) {
         // 检测发言是否违规
-        if (textViolationCheckerUtils.isViolated(commentUpdateParam.getNewCommentContent())) {
+        if (TextViolationCheckerUtils.isViolated(commentUpdateParam.getNewCommentContent())) {
             throw new BusinessException("检测到评论有敏感字段，请文明发言");
         }
         ArticleCommentUpdateDTO articleCommentUpdateDTO = new ArticleCommentUpdateDTO();
@@ -221,7 +191,7 @@ public class UserArticleActionController {
      * @return
      */
     @PreAuthorize("isAuthenticated()")
-    @DeleteMapping("/comment/{id}")
+    @DeleteMapping("/{id}")
     public Result deleteComment(@PathVariable Long id, Authentication authentication) {
         Long userId = ((LoginUserDetails) authentication.getPrincipal()).getId();
         log.info("id为{}的用户删除了id为{}的评论", userId, id);

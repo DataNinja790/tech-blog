@@ -2,11 +2,15 @@ package cn.gitee.zhousproudphoenix.techblog.blog.service.Impl;
 
 import cn.gitee.zhousproudphoenix.techblog.blog.dto.ArticleCommentDTO;
 import cn.gitee.zhousproudphoenix.techblog.blog.dto.ArticleCommentUpdateDTO;
+import cn.gitee.zhousproudphoenix.techblog.blog.dto.UserBaseDTO;
 import cn.gitee.zhousproudphoenix.techblog.blog.mapper.ArticleCommentMapper;
 import cn.gitee.zhousproudphoenix.techblog.blog.query.ArticleChildCommentsQuery;
 import cn.gitee.zhousproudphoenix.techblog.blog.service.ArticleCommentService;
 import cn.gitee.zhousproudphoenix.techblog.blog.service.ArticleService;
+import cn.gitee.zhousproudphoenix.techblog.blog.service.UserService;
+import cn.gitee.zhousproudphoenix.techblog.common.constant.LoginConstant;
 import cn.gitee.zhousproudphoenix.techblog.common.domain.entity.ArticleCommentEntity;
+import cn.gitee.zhousproudphoenix.techblog.common.domain.entity.UserEntity;
 import cn.gitee.zhousproudphoenix.techblog.common.exception.BusinessException;
 import org.apache.ibatis.annotations.MapKey;
 import org.springframework.beans.BeanUtils;
@@ -21,6 +25,9 @@ import java.util.stream.Collectors;
 public class ArticleCommentServiceImpl implements ArticleCommentService {
     @Autowired
     private ArticleCommentMapper articleCommentMapper;
+
+    @Autowired
+    private UserService userService;
 
     /**
      * 文章评论
@@ -57,9 +64,11 @@ public class ArticleCommentServiceImpl implements ArticleCommentService {
     public void deleteComment(Long id, Long userId) {
         // 先查出这一条评论的信息
         ArticleCommentEntity articleCommentEntity = articleCommentMapper.selectById(id);
+        // 再查询当前用户是不是管理员
+        UserBaseDTO userBaseDTO = userService.getUserById(userId);
         // 修改的评论内容不是当前登录用户评论（防止用户攻击）
-        if (!articleCommentEntity.getUserId().equals(userId)) {
-            throw new BusinessException("请不要删除非自己评论");
+        if (!articleCommentEntity.getUserId().equals(userId) && !userBaseDTO.getRole().equals(LoginConstant.ROLE_ADMIN)) {
+            throw new BusinessException("你不是管理员，请不要删除非自己评论");
         }
         articleCommentMapper.deleteById(id);
         // 如果当前评论是父评论，则删除对应的子评论
@@ -157,5 +166,16 @@ public class ArticleCommentServiceImpl implements ArticleCommentService {
                 .collect(Collectors.toMap(
                         row -> ((Number) row.get("article_id")).longValue(),
                         row -> ((Number) row.get("count")).longValue()));
+    }
+
+    /**
+     * 获取指定文章下指定用户的评论列表
+     * @param articleId
+     * @param userId
+     * @return
+     */
+    @Override
+    public List<Long> listCommentByArticleIdUserId(Long articleId, Long userId) {
+        return articleCommentMapper.selectByArticleIdAndUserId(articleId, userId);
     }
 }

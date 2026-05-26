@@ -22,12 +22,20 @@ public class TextViolationCheckerUtils {
     @Value("${spring.file-storage.aliyun-oss[0].secret-key}")
     private String accessKeySecret;
 
+    private static String accessKeyStatic;
+    private static String accessKeySecretStatic;
+
+    public void init() {
+        accessKeyStatic = accessKey;
+        accessKeySecretStatic = accessKeySecret;
+    }
+
     // 检测是否违规
-    public boolean isViolated(String text) {
+    public static boolean isViolated(String text) {
         log.error(text);
         Config config = new Config();
-        config.setAccessKeyId(accessKey);
-        config.setAccessKeySecret(accessKeySecret);
+        config.setAccessKeyId(accessKeyStatic);
+        config.setAccessKeySecret(accessKeySecretStatic);
         //接入区域和地址请根据实际情况修改
         config.setRegionId("cn-shanghai");
         config.setEndpoint("green-cip.cn-shanghai.aliyuncs.com");
@@ -51,8 +59,11 @@ public class TextViolationCheckerUtils {
         textModerationPlusRequest.setServiceParameters(serviceParameters.toJSONString());
 
         try {
-            TextModerationPlusResponse response = client.textModerationPlus(textModerationPlusRequest);
-            if (response.getStatusCode() == 200) {
+            TextModerationPlusResponse response = null;
+            if (client != null) {
+                response = client.textModerationPlus(textModerationPlusRequest);
+            }
+            if (response != null && response.getStatusCode() == 200) {
                 TextModerationPlusResponseBody result = response.getBody();
                 System.out.println(JSON.toJSONString(result));
                 System.out.println("requestId = " + result.getRequestId());

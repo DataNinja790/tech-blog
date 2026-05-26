@@ -4,7 +4,9 @@ import cn.gitee.zhousproudphoenix.techblog.blog.dto.ArticleDTO;
 import cn.gitee.zhousproudphoenix.techblog.blog.dto.TagDTO;
 import cn.gitee.zhousproudphoenix.techblog.blog.param.article.ArticleDetailParam;
 import cn.gitee.zhousproudphoenix.techblog.blog.query.ArticlePageQuery;
+import cn.gitee.zhousproudphoenix.techblog.blog.service.ArticleCommentService;
 import cn.gitee.zhousproudphoenix.techblog.blog.service.ArticleService;
+import cn.gitee.zhousproudphoenix.techblog.blog.service.ArticleUserActionService;
 import cn.gitee.zhousproudphoenix.techblog.blog.service.TagService;
 import cn.gitee.zhousproudphoenix.techblog.blog.vo.ArticlePageVO;
 import cn.gitee.zhousproudphoenix.techblog.blog.vo.ArticleVO;
@@ -20,17 +22,23 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/article")
 @Slf4j
 public class ArticleController {
-
     @Autowired
     private ArticleService articleService;
 
     @Autowired
     private TagService tagService;
+
+    @Autowired
+    private ArticleUserActionService articleUserActionService;
+
+    @Autowired
+    private ArticleCommentService articleCommentService;
 
     /**
      * 保存文章
@@ -49,28 +57,6 @@ public class ArticleController {
     }
 
     /**
-     * 查询文章内容
-     * @param id
-     * @return 标题，文章内容
-     */
-    @GetMapping("/detail/{id}")
-    public Result<ArticleVO> getArticle(@PathVariable Long id) {
-        log.info("查询文章id：{}", id);
-        ArticleDTO articleDTO = articleService.getArticle(id);
-        ArticleVO articleVO = new ArticleVO();
-        BeanUtils.copyProperties(articleDTO, articleVO);
-        List<TagDTO> tagDTOList = tagService.listTagsByArticleId(articleDTO.getId());
-        List<TagVO> tagVOList = new ArrayList<>();
-        for (TagDTO tagDTO : tagDTOList) {
-            TagVO tagVO = new TagVO();
-            BeanUtils.copyProperties(tagDTO, tagVO);
-            tagVOList.add(tagVO);
-        }
-        articleVO.setTags(tagVOList);
-        return Result.success(articleVO);
-    }
-
-    /**
      * 发布文章
      * @param articleDetailParam
      * @return
@@ -83,34 +69,6 @@ public class ArticleController {
         BeanUtils.copyProperties(articleDetailParam, articleDTO);
         articleService.publishArticle(articleDTO);
         return Result.success();
-    }
-
-    /**
-     * 分页查询文章，条件：标题，标签，是否发布
-     * @param articlePageQuery
-     * @return
-     */
-    @GetMapping("/list")
-    public Result<ArticlePageVO> pageList(ArticlePageQuery articlePageQuery) {
-        log.info("分页条件查询文章：{}", articlePageQuery);
-        // 如果没有设置要查询的文章状态，默认是查已发布
-        if (articlePageQuery.getStatus() == null) {
-            articlePageQuery.setStatus(ArticleConstant.ARTICLE_STATUS_PUBLISHED);
-        }
-        List<ArticleDTO> articleDTOList = articleService.pageList(articlePageQuery);
-        // 转换数据为分页数据
-        Page<ArticleDTO> page = (Page<ArticleDTO>) articleDTOList;
-        // 转换成ArticlePageVO.Item的集合
-        List<ArticlePageVO.Item> articlePageVOItemList = new ArrayList<>();
-        for (ArticleDTO articleDTO : articleDTOList) {
-            ArticlePageVO.Item item = new ArticlePageVO.Item();
-            BeanUtils.copyProperties(articleDTO, item);
-            articlePageVOItemList.add(item);
-        }
-        ArticlePageVO articlePageVO = new ArticlePageVO(articlePageVOItemList, page.getTotal());
-        log.info(articlePageVO.toString());
-        // 封装返回的数据
-        return Result.success(articlePageVO);
     }
 
     /**
@@ -136,6 +94,80 @@ public class ArticleController {
     public Result<Long> editArticle(@PathVariable Long id) {
         log.info("生成id为{}已发布文章的副本", id);
         return Result.success(articleService.editArticle(id));
+    }
+
+    /**
+     * 查询文章内容
+     * @param id
+     * @return 标题，文章内容
+     */
+    @GetMapping("/detail/{id}")
+    public Result<ArticleVO> getArticle(@PathVariable Long id) {
+        log.info("查询文章id：{}", id);
+        ArticleDTO articleDTO = articleService.getArticle(id);
+        // 查询文章点赞和收藏数，并设置
+        Long articleListCount = articleUserActionService.countByArticleIdAndActionType(id, ArticleConstant.ARTICLE_LINK);
+        Long articleCollectCount = articleUserActionService.countByArticleIdAndActionType(id, ArticleConstant.ARTICLE_COLLECT);
+        articleDTO.setLikeCount(articleListCount);
+        articleDTO.setCollectCount(articleCollectCount);
+        // 转换成articleVO
+        ArticleVO articleVO = new ArticleVO();
+        BeanUtils.copyProperties(articleDTO, articleVO);
+        List<TagDTO> tagDTOList = tagService.listTagsByArticleId(articleDTO.getId());
+        List<TagVO> tagVOList = new ArrayList<>();
+        for (TagDTO tagDTO : tagDTOList) {
+            TagVO tagVO = new TagVO();
+            BeanUtils.copyProperties(tagDTO, tagVO);
+            tagVOList.add(tagVO);
+        }
+        articleVO.setTags(tagVOList);
+        return Result.success(articleVO);
+    }
+
+    /**
+     * 分页查询文章，条件：标题，标签，是否发布
+     * @param articlePageQuery
+     * @return
+     */
+    @GetMapping("/list")
+    public Result<ArticlePageVO> pageList(ArticlePageQuery articlePageQuery) {
+        log.info("分页条件查询文章：{}", articlePageQuery);
+        // 如果没有设置要查询的文章状态，默认是查已发布
+        if (articlePageQuery.getStatus() == null) {
+            articlePageQuery.setStatus(ArticleConstant.ARTICLE_STATUS_PUBLISHED);
+        }
+        List<ArticleDTO> articleDTOList = articleService.pageList(articlePageQuery);
+        // 获取文章的id列表
+        List<Long> articleIdList = articleDTOList.stream()
+                .map(ArticleDTO::getId)
+                .toList();
+        // 获取点赞数
+        Map<Long, Long> likeCountMap = articleUserActionService.countByArticleIdsAndActionType(articleIdList,
+                ArticleConstant.ARTICLE_LINK);
+        // 获取收藏数
+        Map<Long, Long> collectCountMap = articleUserActionService.countByArticleIdsAndActionType(articleIdList,
+                ArticleConstant.ARTICLE_COLLECT);
+        // 获取评论数
+        Map<Long, Long> commentCountMap = articleCommentService.countByArticleIds(articleIdList);
+        // 设置点赞，评论，收藏数
+        articleDTOList.forEach(articleDTO -> {
+           articleDTO.setLikeCount(likeCountMap.getOrDefault(articleDTO.getId(), 0L));
+           articleDTO.setCollectCount(collectCountMap.getOrDefault(articleDTO.getId(), 0L));
+           articleDTO.setCommentCount(commentCountMap.getOrDefault(articleDTO.getId(), 0L));
+        });
+        // 转换数据为分页数据
+        Page<ArticleDTO> page = (Page<ArticleDTO>) articleDTOList;
+        // 转换成ArticlePageVO.Item的集合
+        List<ArticlePageVO.Item> articlePageVOItemList = new ArrayList<>();
+        for (ArticleDTO articleDTO : articleDTOList) {
+            ArticlePageVO.Item item = new ArticlePageVO.Item();
+            BeanUtils.copyProperties(articleDTO, item);
+            articlePageVOItemList.add(item);
+        }
+        ArticlePageVO articlePageVO = new ArticlePageVO(articlePageVOItemList, page.getTotal());
+        log.info(articlePageVO.toString());
+        // 封装返回的数据
+        return Result.success(articlePageVO);
     }
 
     /**

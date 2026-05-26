@@ -25,13 +25,6 @@ public interface ArticleUserActionService {
     List<Long> listUserLikedArticleIds(Long userId, Integer actionType);
 
     /**
-     * 获取指定文章下指定用户的评论列表
-     * @param articleId
-     * @param userId
-     */
-    List<Long> listCommentByArticleIdUserId(Long articleId, Long userId);
-
-    /**
      * 根据文章id，操作类型查询指定操作的数量
      * @param articleId -- 文章id
      * @param actionType -- 操作类型

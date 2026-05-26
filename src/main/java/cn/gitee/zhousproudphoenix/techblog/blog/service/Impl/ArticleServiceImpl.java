@@ -1,9 +1,9 @@
 package cn.gitee.zhousproudphoenix.techblog.blog.service.Impl;
 
 import cn.gitee.zhousproudphoenix.techblog.blog.dto.ArticleDTO;
+import cn.gitee.zhousproudphoenix.techblog.blog.dto.TagDTO;
 import cn.gitee.zhousproudphoenix.techblog.blog.query.ArticlePageQuery;
-import cn.gitee.zhousproudphoenix.techblog.blog.service.ArticleCommentService;
-import cn.gitee.zhousproudphoenix.techblog.blog.service.ArticleUserActionService;
+import cn.gitee.zhousproudphoenix.techblog.blog.service.*;
 import cn.gitee.zhousproudphoenix.techblog.common.constant.ArticleConstant;
 import cn.gitee.zhousproudphoenix.techblog.common.domain.entity.TagEntity;
 import cn.gitee.zhousproudphoenix.techblog.common.exception.BusinessException;
@@ -13,7 +13,6 @@ import cn.gitee.zhousproudphoenix.techblog.common.domain.entity.ArticleEntity;
 import cn.gitee.zhousproudphoenix.techblog.blog.mapper.ArticleMapper;
 import cn.gitee.zhousproudphoenix.techblog.blog.mapper.ArticleTagMapper;
 import cn.gitee.zhousproudphoenix.techblog.blog.mapper.TagMapper;
-import cn.gitee.zhousproudphoenix.techblog.blog.service.ArticleService;
 import cn.gitee.zhousproudphoenix.techblog.common.domain.entity.ArticleTagEntity;
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
@@ -32,24 +31,14 @@ import static cn.gitee.zhousproudphoenix.techblog.common.constant.ArticleConstan
 @Service
 @Slf4j
 public class ArticleServiceImpl implements ArticleService {
-
     @Autowired
     private ArticleMapper articleMapper;
 
     @Autowired
-    private ArticleTagMapper articleTagMapper;
+    private ArticleTagService articleTagService;
 
     @Autowired
-    private TagMapper tagMapper;
-
-    @Autowired
-    private MarkdownUtils markdownUtils;
-
-    @Autowired
-    private ArticleUserActionService articleUserActionService;
-
-    @Autowired
-    private ArticleCommentService articleCommentService;
+    private TagService tagService;
 
     /**
      * 保存文章
@@ -64,7 +53,7 @@ public class ArticleServiceImpl implements ArticleService {
         // 获取当前时间
         LocalDateTime now = LocalDateTime.now();
         // 设置文章摘要
-        articleEntity.setSummary(markdownUtils.getHtmlTextPrefix(articleEntity.getContent(), ArticleConstant.ARTICLE_SUMMARY_LENGTH));
+        articleEntity.setSummary(MarkdownUtils.getHtmlTextPrefix(articleEntity.getContent(), ArticleConstant.ARTICLE_SUMMARY_LENGTH));
         // 设置修改时间
         articleEntity.setUpdateTime(now);
         // 未命名文章，设置一个默认名称
@@ -102,10 +91,10 @@ public class ArticleServiceImpl implements ArticleService {
             // 当前发布的是已发布文章的副本，则将副本的内容覆盖原来已发布的文章
             articleDTO.setId(articleDTO.getOriginalId());
             // 删除原来已发布文章的标签
-            articleTagMapper.deleteArticleTags(articleDTO.getId());
+            articleTagService.deleteArticleTags(articleDTO.getId());
         }
         // 获取文章封面（即第一张图片）
-        articleDTO.setCover(markdownUtils.getFirstAbsoluteImageUrl(articleDTO.getContent()));
+        articleDTO.setCover(MarkdownUtils.getFirstAbsoluteImageUrl(articleDTO.getContent()));
         // 设置文章的发布时间
         articleDTO.setPublishedTime(LocalDateTime.now());
         // 保存文章
@@ -121,7 +110,7 @@ public class ArticleServiceImpl implements ArticleService {
             articleTagEntity.setTagId(tagId);
             articleTagEntityList.add(articleTagEntity);
         }
-        articleTagMapper.insertArticleTags(articleTagEntityList);
+        articleTagService.saveArticleTags(articleTagEntityList);
         // 判断是否是副本，如果是删除副本
         if (copyId != null) {
             articleMapper.deleteArticle(copyId);
@@ -147,11 +136,11 @@ public class ArticleServiceImpl implements ArticleService {
         }
         // 删除文章
         articleMapper.deleteArticle(id);
-        List<TagEntity> tags = tagMapper.selectByArticleId(id);
+        List<TagDTO> tags = tagService.listTagsByArticleId(id);
         // 判断该文章是否有标签
         if (tags != null && !tags.isEmpty()) {
             // 删除文章的标签
-            articleTagMapper.deleteArticleTags(id);
+            articleTagService.deleteArticleTags(id);
         }
     }
 
@@ -196,11 +185,6 @@ public class ArticleServiceImpl implements ArticleService {
         ArticleEntity articleEntity = articleMapper.getArticle(id);
         ArticleDTO articleDTO = new ArticleDTO(articleEntity);
         BeanUtils.copyProperties(articleEntity, articleDTO);
-        // 查询文章点赞和收藏数
-        Long articleListCount = articleUserActionService.countByArticleIdAndActionType(id, ArticleConstant.ARTICLE_LINK);
-        Long articleCollectCount = articleUserActionService.countByArticleIdAndActionType(id, ArticleConstant.ARTICLE_COLLECT);
-        articleDTO.setLikeCount(articleListCount);
-        articleDTO.setCollectCount(articleCollectCount);
         return articleDTO;
     }
 
@@ -219,24 +203,10 @@ public class ArticleServiceImpl implements ArticleService {
         // 查询指定条件的文章，这里的返回值类型本质是Page对象，所以要改变返回的数据，要重新拷贝一份
         List<ArticleEntity> articleEntityList = articleMapper.selectByTitleAndTagsAndStatus(articlePageQuery);
         log.info("原始Page：{}", articleEntityList);
-        // 批量查询文章点赞和收藏数
-        List<Long> articleIdList = articleEntityList.stream()
-                .map(ArticleEntity::getId)
-                .toList();
-        // 获取点赞数
-        Map<Long, Long> likeCountMap = articleUserActionService.countByArticleIdsAndActionType(articleIdList,
-                ArticleConstant.ARTICLE_LINK);
-        // 获取收藏数
-        Map<Long, Long> collectCountMap = articleUserActionService.countByArticleIdsAndActionType(articleIdList,
-                ArticleConstant.ARTICLE_COLLECT);
-        // 获取评论数
-        Map<Long, Long> commentCountMap = articleCommentService.countByArticleIds(articleIdList);
+        // 转换成articleDTO类型
         List<ArticleDTO> articleDTOList =  articleEntityList.stream()
                 .map(articleEntity -> {
                         ArticleDTO articleDTO = new ArticleDTO(articleEntity);
-                        articleDTO.setLikeCount(likeCountMap.getOrDefault(articleEntity.getId(), 0L));
-                        articleDTO.setCommentCount(commentCountMap.getOrDefault(articleEntity.getId(), 0L));
-                        articleDTO.setCollectCount(collectCountMap.getOrDefault(articleEntity.getId(), 0L));
                         return articleDTO;
                 })
                 .toList();

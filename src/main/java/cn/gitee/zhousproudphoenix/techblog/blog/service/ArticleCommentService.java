@@ -48,4 +48,11 @@ public interface ArticleCommentService {
      * @return -- 文章id为键，每一列数据为值
      */
     Map<Long, Long> countByArticleIds(List<Long> articleIds);
+
+    /**
+     * 获取指定文章下指定用户的评论列表
+     * @param articleId
+     * @param userId
+     */
+    List<Long> listCommentByArticleIdUserId(Long articleId, Long userId);
 }

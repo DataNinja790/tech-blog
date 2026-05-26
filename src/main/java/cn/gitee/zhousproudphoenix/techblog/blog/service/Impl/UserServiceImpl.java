@@ -20,9 +20,6 @@ public class UserServiceImpl implements UserService {
     @Autowired
     private UserMapper userMapper;
 
-    @Autowired
-    private MessageMapper messageMapper;
-
     /**
      * 根据登录名查询用户信息
      * @param username

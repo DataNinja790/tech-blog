@@ -3,12 +3,12 @@
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="cn.gitee.zhousproudphoenix.techblog.blog.mapper.UserMapper">
-    <insert id="insertUser">
+    <insert id="insertUser" useGeneratedKeys="true" keyProperty="id">
         INSERT INTO users
         <trim prefix="(" suffix=")" suffixOverrides=",">
             <if test="nickname != null">nickname,</if>
             <if test="avatar != null">avatar,</if>
-            <if test="openid != null">open_id,</if>
+            <if test="openId != null">open_id,</if>
             <if test="role != null">role,</if>
             <if test="loginType != null">login_type,</if>
             <if test="lastLoginTime != null">last_login_time,</if>
@@ -16,7 +16,7 @@
         <trim prefix="VALUES (" suffix=")" suffixOverrides=",">
             <if test="nickname != null">#{nickname},</if>
             <if test="avatar != null">#{avatar},</if>
-            <if test="openid != null">#{openId},</if>
+            <if test="openId != null">#{openId},</if>
             <if test="role != null">#{role},</if>
             <if test="loginType != null">#{loginType},</if>
             <if test="lastLoginTime != null">#{lastLoginTime},</if>
