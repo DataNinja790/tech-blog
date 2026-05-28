@@ -5,10 +5,10 @@ import cn.gitee.zhousproudphoenix.techblog.blog.dto.UserBaseDTO;
 import cn.gitee.zhousproudphoenix.techblog.blog.param.login.AdminLoginParam;
 import cn.gitee.zhousproudphoenix.techblog.blog.service.LoginService;
 import cn.gitee.zhousproudphoenix.techblog.blog.vo.UserVO;
+import cn.gitee.zhousproudphoenix.techblog.common.config.properties.GithubLoginInfoProperties;
 import cn.gitee.zhousproudphoenix.techblog.common.constant.LoginConstant;
 import cn.gitee.zhousproudphoenix.techblog.common.result.Result;
 import cn.gitee.zhousproudphoenix.techblog.common.utils.CookieUtils;
-import cn.gitee.zhousproudphoenix.techblog.common.config.properties.CookieProperties;
 import cn.gitee.zhousproudphoenix.techblog.common.config.properties.GiteeLoginInfoProperties;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -29,7 +29,7 @@ public class LoginController {
     private GiteeLoginInfoProperties giteeLoginInfoProperties;
 
     @Autowired
-    private CookieProperties cookieProperties;
+    private GithubLoginInfoProperties githubLoginInfoProperties;
 
     /**
      * 管理员用户登录
@@ -62,16 +62,36 @@ public class LoginController {
 
     /**
      * gitee第三方登录
-     * @param code
-     * @return
+     * @param code  gitee给的token
+     * @return      用户基本信息
      */
     @PostMapping("/login/gitee")
     public Result<UserVO> giteeLogin(@RequestParam String code) {
         log.info("gitee第三方用户登录：{}", code);
         // 查询用户信息
         UserBaseDTO user = loginService.giteeLogin(code);
-
         log.info("gitee用户登录成功，信息是：{}", user);
+        // 封装用户信息，并返回前端
+        return Result.success(
+                UserVO.builder().
+                        nickname(user.getNickname()).
+                        avatar(user.getAvatar()).
+                        accessToken(user.getAccessToken()).
+                        role(user.getRole()).
+                        build()
+        );
+    }
+
+    /**
+     * github第三方登录
+     * @param code  github给的token
+     * @return      用户基本信息
+     */
+    @PostMapping("/login/github")
+    public Result<UserVO> githubLogin(@RequestParam String code) {
+        log.info("github第三方登录");
+        UserBaseDTO user = loginService.githubLogin(code);
+        log.info("github用户登录成功，信息是：{}", user);
         // 封装用户信息，并返回前端
         return Result.success(
                 UserVO.builder().
@@ -113,15 +133,31 @@ public class LoginController {
 
     /**
      * 获取gitee第三方登录地址
-     * @return
+     * @return gitee的第三方登录地址
      */
     @GetMapping("/gitee")
     public Result<String> toGiteeLogin() {
         log.info("跳转到gitee登录");
-        String giteeUrl = giteeLoginInfoProperties.getAuthorizeUrl() + "&" +
-                "redirect_uri=" +  giteeLoginInfoProperties.getRedirectUri() + "&" +
-                "client_id=" +  giteeLoginInfoProperties.getClientId();
+        String giteeUrl = giteeLoginInfoProperties.getAuthorizeUrl() +
+                "&client_id=" +  giteeLoginInfoProperties.getClientId() +
+                "&redirect_uri=" +  giteeLoginInfoProperties.getRedirectUri() +
+                "&state=gitee";
         return Result.success(giteeUrl);
+    }
+
+    /**
+     * 获取github第三方地址
+     * @return github的第三方登录地址
+     */
+    @GetMapping("/github")
+    public Result<String> toGithubLogin() {
+        log.info("跳转到github登录");
+        String githubUrl = githubLoginInfoProperties.getAuthorizeUrl() +
+                "redirect_url=" + githubLoginInfoProperties.getRedirectUri() +
+                "&client_id=" +  githubLoginInfoProperties.getClientId() +
+                "&state=github" +
+                "&prompt=consent";
+        return Result.success(githubUrl);
     }
 
     /**
@@ -131,17 +167,10 @@ public class LoginController {
      * @return
      */
     @PostMapping("/logout")
-    public Result<UserVO> outLogin(HttpServletRequest request,
+    public Result<Object> outLogin(HttpServletRequest request,
                                    HttpServletResponse response) {
         log.info("用户退出登录");
-        // 获取原来的刷新令牌的内容
-        String value = CookieUtils.getCookie(request, LoginConstant.REFRESH_TOKEN_KEY);
-        // 设置新cookie，让cookie立马过期
-        CookieUtils.setCookie(response,
-                LoginConstant.REFRESH_TOKEN_KEY,
-                value,
-                cookieProperties,
-                0);
+        loginService.outLogin(request, response);
         return Result.success();
     }
 }

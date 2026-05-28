@@ -2,6 +2,8 @@ package cn.gitee.zhousproudphoenix.techblog.blog.service;
 
 import cn.gitee.zhousproudphoenix.techblog.blog.dto.AdminLoginDTO;
 import cn.gitee.zhousproudphoenix.techblog.blog.dto.UserBaseDTO;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 public interface LoginService {
     /**
@@ -12,6 +14,20 @@ public interface LoginService {
     UserBaseDTO adminLogin(AdminLoginDTO adminLoginDTO);
 
     /**
+     * gitee第三方登录
+     * @param code  gitee给的token
+     * @return      用户基本信息
+     */
+    UserBaseDTO giteeLogin(String code);
+
+    /**
+     * github第三方登录
+     * @param code  github给的token
+     * @return      用户基本信息
+     */
+    UserBaseDTO githubLogin(String code);
+
+    /**
      * 根据refreshToken刷新accessToken
      * @param refreshToken
      * @return
@@ -19,9 +35,11 @@ public interface LoginService {
     UserBaseDTO refreshAccessToken(String refreshToken);
 
     /**
-     * gitee第三方登录
-     * @param code
+     * 退出登录
+     * @param request
+     * @param response
      * @return
      */
-    UserBaseDTO giteeLogin(String code);
+    void outLogin(HttpServletRequest request,
+                  HttpServletResponse response);
 }

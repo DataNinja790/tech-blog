@@ -5,11 +5,7 @@ import cn.gitee.zhousproudphoenix.techblog.blog.vo.UserVO;
 import cn.gitee.zhousproudphoenix.techblog.common.constant.LoginConstant;
 import cn.gitee.zhousproudphoenix.techblog.common.result.Result;
 import cn.gitee.zhousproudphoenix.techblog.common.utils.CookieUtils;
-import cn.gitee.zhousproudphoenix.techblog.common.utils.JwtUtils;
-import cn.gitee.zhousproudphoenix.techblog.common.config.properties.AccessTokenProperties;
 import cn.gitee.zhousproudphoenix.techblog.common.config.properties.CookieProperties;
-import cn.gitee.zhousproudphoenix.techblog.common.config.properties.RefreshTokenProperties;
-import io.jsonwebtoken.Claims;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,9 +17,6 @@ import org.springframework.http.server.ServerHttpResponse;
 import org.springframework.http.server.ServletServerHttpResponse;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseBodyAdvice;
-
-import java.util.HashMap;
-import java.util.Map;
 
 /**
  * 拦截login响应，添加cookie
@@ -67,6 +60,9 @@ public class LoginCookieInterceptor implements ResponseBodyAdvice<Object> {
         }
         log.info("放置refreshToken");
         // 强转为Result<UserVO>，获取其中的accessToken
+        if (!(body instanceof Result)) {
+            return body;
+        }
         Result<UserVO> user = (Result<UserVO>) body;
         if (user.getData() == null) {
             return body;

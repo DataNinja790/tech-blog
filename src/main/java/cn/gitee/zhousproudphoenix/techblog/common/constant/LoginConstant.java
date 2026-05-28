@@ -8,6 +8,7 @@ public final class LoginConstant {
     public static final String LOGIN_EXPIRED = "登录已过期，请重新登录";
     public static final Integer LOGIN_TYPE_QQ = 1;
     public static final Integer LOGIN_TYPE_GITEE = 2;
+    public static final Integer LOGIN_TYPE_GITHUB = 3;
     public static final String JWT_KEY_USER_ID = "id";                      // jwt令牌中用户id的key
     public static final String ROLE_PREFIX = "ROLE_";                       // security用户权限前缀
     public static final String ACCESS_TOKEN_KEY = "Authorization";          // 前端请求中存放accessToken的key

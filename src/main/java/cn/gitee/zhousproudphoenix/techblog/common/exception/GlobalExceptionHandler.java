@@ -12,9 +12,10 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.client.ResourceAccessException;
+import java.net.SocketTimeoutException;
 import static cn.gitee.zhousproudphoenix.techblog.common.constant.CommonConstant.SYS_EXCEPTION_RETRY_TIP;
 import static cn.gitee.zhousproudphoenix.techblog.common.constant.LoginConstant.*;
-import static cn.gitee.zhousproudphoenix.techblog.common.constant.ResultCodeConstant.*;
 
 /**
  * 全局异常处理类
@@ -64,6 +65,15 @@ public class GlobalExceptionHandler {
         return Result.error(HttpStatus.UNAUTHORIZED.value(), USER_NOT_LOGIN);
     }
 
+    @ResponseStatus(HttpStatus.GATEWAY_TIMEOUT)
+    @ExceptionHandler(ResourceAccessException.class)
+    public Result<?> handleResourceAccessException(ResourceAccessException e) {
+        if (e.getCause() instanceof SocketTimeoutException) {
+            return Result.error(HttpStatus.GATEWAY_TIMEOUT.value(), "登录服务暂时无法连接（超时），请稍后再试！");
+        }
+        return Result.error(HttpStatus.GATEWAY_TIMEOUT.value(), "网络请求异常：" + e.getMessage());
+    }
+
     /**
      * 捕获业务异常（200状态码）
      * @param e
@@ -73,7 +83,8 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(BusinessException.class)
     public Result businessException(BusinessException e) {
         log.error("业务异常：{}", e.getMessage());
-        return Result.error(HttpStatus.OK.value(), e.getMessage());
+        // 409状态码，表示前端的数据已存在，冲突
+        return Result.error(HttpStatus.CONFLICT.value(), e.getMessage());
     }
 
     /**

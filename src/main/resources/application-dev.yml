@@ -19,4 +19,6 @@ cookie:
 
 login:
   gitee:
-    redirect-uri: http://a4689c35.xq0.cn/login/wait
+    redirect-uri: http://localhost:5173/login/wait
+  github:
+    redirect-uri: http://localhost:5173/login/wait

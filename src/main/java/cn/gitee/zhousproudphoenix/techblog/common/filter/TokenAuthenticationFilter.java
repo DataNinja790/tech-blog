@@ -2,12 +2,12 @@ package cn.gitee.zhousproudphoenix.techblog.common.filter;
 
 import cn.gitee.zhousproudphoenix.techblog.blog.service.LoginUserDetailsService;
 import cn.gitee.zhousproudphoenix.techblog.blog.service.TokenService;
-import cn.gitee.zhousproudphoenix.techblog.common.config.properties.AccessTokenProperties;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
+import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -24,15 +24,12 @@ public class TokenAuthenticationFilter extends OncePerRequestFilter {
     private TokenService tokenService;
 
     @Autowired
-    private AccessTokenProperties accessTokenProperties;
-
-    @Autowired
     private LoginUserDetailsService loginUserDetailsService;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request,
-                                    HttpServletResponse response,
-                                    FilterChain filterChain) throws ServletException, IOException {
+                                    @NotNull HttpServletResponse response,
+                                    @NotNull FilterChain filterChain) throws ServletException, IOException {
         log.info("accessToken登录权限校验");
         // 获取请求中的Authorization
         String authorization = request.getHeader(ACCESS_TOKEN_KEY);
@@ -51,7 +48,7 @@ public class TokenAuthenticationFilter extends OncePerRequestFilter {
         Long userId = tokenService.getUserIdByAccessToken(accessToken);
         if (userId == null) {
             log.info("accessToken校验不合格");
-            // 解析失败，jwt失效，直接放行，不记录用户信息，表示未登录
+            // 解析失败，accessToken失效，直接放行，不记录用户信息，表示未登录
             filterChain.doFilter(request, response);
             return;
         }
