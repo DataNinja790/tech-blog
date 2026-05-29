@@ -17,8 +17,10 @@ spring:
 cookie:
   secure: false
 
+url: http://localhost:5173
+
 login:
   gitee:
-    redirect-uri: http://localhost:5173/login/wait
+    redirect-uri: ${url}/login/wait
   github:
-    redirect-uri: http://localhost:5173/login/wait
+    redirect-uri: ${url}/login/wait

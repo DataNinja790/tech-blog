@@ -33,6 +33,9 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestClient;
+
+import java.net.InetSocketAddress;
+import java.net.Proxy;
 import java.time.LocalDateTime;
 
 @Slf4j
@@ -61,6 +64,8 @@ public class LoginServiceImpl implements LoginService {
 
     private final RestClient restClient;
 
+    private final RestClient githubRestClient;
+
     /**
      * 构造器
      * @param restClientBuilder
@@ -73,6 +78,19 @@ public class LoginServiceImpl implements LoginService {
         factory.setReadTimeout(10000);
         this.restClient = restClientBuilder
                 .requestFactory(factory)
+                .build();
+
+        SimpleClientHttpRequestFactory githubFactory = new SimpleClientHttpRequestFactory();
+        // 设置连接超时 (毫秒)
+        githubFactory.setConnectTimeout(5000);
+        // 设置读取超时 (毫秒)
+        githubFactory.setReadTimeout(10000);
+        // 设置出口
+        Proxy proxy = new Proxy(Proxy.Type.SOCKS, new InetSocketAddress("blog-server-sing-box", 1080));
+        githubFactory.setProxy(proxy);
+        this.githubRestClient = restClientBuilder
+                .clone()
+                .requestFactory(githubFactory)
                 .build();
     }
 

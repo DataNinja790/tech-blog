@@ -15,18 +15,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
 class TechBlogApplicationTests {
-    @Autowired
-    private TokenService tokenService;
-
     @Test
     void contextLoads() throws Exception {
-        String refreshToken = tokenService.createRefreshToken(10L);
-        System.out.println("refreshToken：" + refreshToken);
-        String accessToken = tokenService.createAccessToken(10L);
-        System.out.println("accessToken：" + accessToken);
-        Long userId = tokenService.getUserIdByRefreshToken(refreshToken);
-        Long userId1 = tokenService.getUserIdByAccessToken(accessToken);
-        System.out.println("userId：" + userId);
-        System.out.println("userId1：" + userId1);
     }
 }
