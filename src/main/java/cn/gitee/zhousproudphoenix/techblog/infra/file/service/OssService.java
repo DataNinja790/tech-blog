@@ -1,4 +1,4 @@
-package cn.gitee.zhousproudphoenix.techblog.system.service;
+package cn.gitee.zhousproudphoenix.techblog.infra.file.service;
 
 import org.springframework.web.multipart.MultipartFile;
 

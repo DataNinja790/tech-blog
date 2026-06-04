@@ -5,11 +5,14 @@ import cn.gitee.zhousproudphoenix.techblog.blog.dto.ArticleCommentUpdateDTO;
 import cn.gitee.zhousproudphoenix.techblog.blog.dto.UserBaseDTO;
 import cn.gitee.zhousproudphoenix.techblog.blog.mapper.ArticleCommentMapper;
 import cn.gitee.zhousproudphoenix.techblog.blog.query.ArticleChildCommentsQuery;
+import cn.gitee.zhousproudphoenix.techblog.blog.repository.AuditRedisRepository;
 import cn.gitee.zhousproudphoenix.techblog.blog.service.ArticleCommentService;
 import cn.gitee.zhousproudphoenix.techblog.blog.service.UserService;
+import cn.gitee.zhousproudphoenix.techblog.common.constant.ArticleCommentConstant;
 import cn.gitee.zhousproudphoenix.techblog.common.constant.LoginConstant;
 import cn.gitee.zhousproudphoenix.techblog.common.domain.entity.ArticleCommentEntity;
 import cn.gitee.zhousproudphoenix.techblog.common.exception.BusinessException;
+import cn.gitee.zhousproudphoenix.techblog.common.utils.TextViolationCheckerUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -26,10 +29,13 @@ public class ArticleCommentServiceImpl implements ArticleCommentService {
     @Autowired
     private UserService userService;
 
+    @Autowired
+    private AuditRedisRepository auditRedisRepository;
+
     /**
      * 文章评论
-     * @param articleCommentDTO
-     * @return
+     * @param articleCommentDTO 评论DTO
+     * @return                  新评论的id
      */
     @Transactional(rollbackFor = Exception.class)
     @Override

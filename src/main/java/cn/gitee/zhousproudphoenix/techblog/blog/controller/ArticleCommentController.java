@@ -5,10 +5,11 @@ import cn.gitee.zhousproudphoenix.techblog.blog.dto.ArticleCommentUpdateDTO;
 import cn.gitee.zhousproudphoenix.techblog.blog.dto.UserBaseDTO;
 import cn.gitee.zhousproudphoenix.techblog.blog.param.article.ArticleCommentParam;
 import cn.gitee.zhousproudphoenix.techblog.blog.param.article.CommentUpdateParam;
+import cn.gitee.zhousproudphoenix.techblog.blog.repository.AuditRedisRepository;
 import cn.gitee.zhousproudphoenix.techblog.blog.service.ArticleCommentService;
-import cn.gitee.zhousproudphoenix.techblog.blog.service.ArticleUserActionService;
 import cn.gitee.zhousproudphoenix.techblog.blog.service.UserService;
 import cn.gitee.zhousproudphoenix.techblog.blog.vo.ArticleCommentVO;
+import cn.gitee.zhousproudphoenix.techblog.common.config.properties.AuditProperties;
 import cn.gitee.zhousproudphoenix.techblog.common.domain.security.LoginUserDetails;
 import cn.gitee.zhousproudphoenix.techblog.common.exception.BusinessException;
 import cn.gitee.zhousproudphoenix.techblog.common.result.Result;
@@ -21,6 +22,8 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -36,6 +39,12 @@ public class ArticleCommentController {
     @Autowired
     private UserService userService;
 
+    @Autowired
+    private AuditRedisRepository auditRedisRepository;
+
+    @Autowired
+    private AuditProperties auditProperties;
+
     /**
      * 文章评论
      * @param articleCommentParam
@@ -45,7 +54,28 @@ public class ArticleCommentController {
     @PostMapping
     public Result<Long> comment(@RequestBody ArticleCommentParam articleCommentParam) {
         log.info("发布评论：{}", articleCommentParam);
-        // 检测发言是否违规
+        // 今日零点时的时间戳
+        long nextZero = LocalDateTime.now()
+                .toLocalDate()
+                .plusDays(1)
+                .atStartOfDay()
+                .atZone(ZoneId.systemDefault())
+                .toInstant()
+                .toEpochMilli();
+        // 计算距离零点差多少
+        long expireSeconds = nextZero - System.currentTimeMillis();
+        // 判断每日评论数是否到上限
+        if (auditRedisRepository.checkAndIncrAuditCount(
+                auditProperties.getPrefix(),
+                auditProperties.getLimit(),
+                expireSeconds)) {
+            throw new BusinessException("抱歉啦，本站每日发言有上限，欢迎明天再来评论！感谢支持！");
+        }
+        // 判断是否到上限
+        if (auditRedisRepository.checkAndIncrAuditCount("blog:audit:aliyun:count", 1, 500000000)) {
+            throw new BusinessException("抱歉啦，本站每日发言有上限，欢迎明天再来评论！感谢支持！");
+        }
+        // 判断评论是否合格
         if (TextViolationCheckerUtils.isViolated(articleCommentParam.getCommentContent())) {
             throw new BusinessException("检测到评论有敏感字段，请文明发言");
         }
@@ -58,6 +88,7 @@ public class ArticleCommentController {
         BeanUtils.copyProperties(articleCommentParam, articleCommentDTO);
         // 用户id
         articleCommentDTO.setUserId(loginUserDetails.getId());
+        log.info("评论发布成功");
         return Result.success(articleCommentService.comment(articleCommentDTO));
     }
 

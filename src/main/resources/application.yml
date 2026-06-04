@@ -1,6 +1,6 @@
 spring:
   profiles:
-    active: prod
+    active: dev
     include: secret
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
@@ -35,3 +35,7 @@ cookie:
   http-only: true
   same-site: Strict
   max-age: 604800
+
+audit:
+  limit: 100
+  prefix: blog:audit:count

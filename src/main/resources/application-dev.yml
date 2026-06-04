@@ -13,14 +13,11 @@ spring:
           max-idle: 8
           min-idle: 0
           max-wait: 100ms
-
 cookie:
   secure: false
-
-url: http://localhost:5173
-
+base-url: http://localhost:5173
 login:
   gitee:
-    redirect-uri: ${url}/login/wait
+    redirect-uri: ${base-url}/login/wait
   github:
-    redirect-uri: ${url}/login/wait
+    redirect-uri: ${base-url}/login/wait

@@ -1,8 +1,8 @@
-package cn.gitee.zhousproudphoenix.techblog.system.controller;
+package cn.gitee.zhousproudphoenix.techblog.infra.file.controller;
 
 import cn.gitee.zhousproudphoenix.techblog.common.exception.BusinessException;
 import cn.gitee.zhousproudphoenix.techblog.common.result.Result;
-import cn.gitee.zhousproudphoenix.techblog.system.service.OssService;
+import cn.gitee.zhousproudphoenix.techblog.infra.file.service.OssService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -17,7 +17,6 @@ import static cn.gitee.zhousproudphoenix.techblog.common.constant.UploadConstant
 @RestController
 @Slf4j
 public class UploadController {
-
     @Autowired
     private OssService ossService;
 

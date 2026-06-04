@@ -1,7 +1,7 @@
 package cn.gitee.zhousproudphoenix.techblog.common.config;
 
+import cn.gitee.zhousproudphoenix.techblog.common.filter.ChallengeVerificationFilter;
 import cn.gitee.zhousproudphoenix.techblog.common.filter.TokenAuthenticationFilter;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
@@ -21,12 +21,11 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 @EnableMethodSecurity
 @Slf4j
 public class SecurityConfig {
-
     @Autowired
     private TokenAuthenticationFilter tokenAuthenticationFilter;
 
     @Autowired
-    private ObjectMapper objectMapper;
+    private ChallengeVerificationFilter challengeVerificationFilter;
 
     /**
      * 核心配置
@@ -45,7 +44,9 @@ public class SecurityConfig {
                 .anonymous(anonymous -> anonymous.disable())
                 // 放行所有请求（开发阶段用）
                 .authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
-                // 添加jwt过滤器
+                // 添加Pow验证过滤器
+                .addFilterBefore(challengeVerificationFilter, UsernamePasswordAuthenticationFilter.class)
+                // 添加token过滤器
                 .addFilterBefore(tokenAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }
