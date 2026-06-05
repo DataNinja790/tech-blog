@@ -21,7 +21,7 @@ public interface MessageMapper {
      * 查询所有留言
      * @return -- 留言列表
      */
-    @Select("select * from messages")
+    @Select("select * from messages order by publish_time desc")
     List<MessageEntity> selectAllMessage();
 
     /**

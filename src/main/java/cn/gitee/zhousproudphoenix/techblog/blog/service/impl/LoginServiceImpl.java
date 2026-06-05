@@ -239,7 +239,7 @@ public class LoginServiceImpl implements LoginService {
         params.add("client_secret", githubLoginInfoProperties.getClientSecret());
         params.add("redirect_uri", githubLoginInfoProperties.getRedirectUri());
         params.add("code", code);
-        GithubTokenResponse tokenResponse = restClient.post()
+        GithubTokenResponse tokenResponse = githubRestClient.post()
                 .uri(tokenUrl)
                 .header(HttpHeaders.ACCEPT, MediaType.APPLICATION_JSON_VALUE)
                 .contentType(MediaType.APPLICATION_FORM_URLENCODED)
@@ -251,9 +251,8 @@ public class LoginServiceImpl implements LoginService {
         if (tokenResponse != null) {
             githubAccessToken = tokenResponse.getAccessToken();
         }
-        log.info("tokenResponse: {}", tokenResponse);
         // 根据accessToken获取用户信息
-        GithubUserInfo githubUserInfo = restClient.get()
+        GithubUserInfo githubUserInfo = githubRestClient.get()
                 .uri(githubLoginInfoProperties.getUserInfoUrl())
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + githubAccessToken)
                 .retrieve()

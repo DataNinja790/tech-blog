@@ -33,7 +33,7 @@ public interface ArticleCommentMapper {
      * 获取所有父评论
      * @return -- 父评论列表
      */
-    @Select("select * from article_comments where father_comment_id is null and article_id = #{articleId}")
+    @Select("select * from article_comments where father_comment_id is null and article_id = #{articleId} order by publish_time desc")
     List<ArticleCommentEntity> selectFatherComment(Long articleId);
 
     /**

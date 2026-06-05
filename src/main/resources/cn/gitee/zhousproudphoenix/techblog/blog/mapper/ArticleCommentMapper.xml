@@ -66,6 +66,8 @@
             article_id = #{articleId}
           and
             father_comment_id in <foreach collection="fatherCommentIds" item="id" open="(" separator="," close=")">#{id}</foreach>
+        order by
+            publish_time desc
     </select>
 
     <select id="countByArticleIds" resultType="java.util.Map">
