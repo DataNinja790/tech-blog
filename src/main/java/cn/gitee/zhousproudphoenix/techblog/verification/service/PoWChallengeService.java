@@ -17,5 +17,5 @@ public interface PoWChallengeService {
      * @param seed  题目
      * @return      是否达标
      */
-    boolean validateSolution(String seed, int nonceX, int nonceY, Long tcpRtt) throws JsonProcessingException;
+    boolean validateSolution(String seed, int[] nonceX, int[] nonceY, Long tcpRtt) throws JsonProcessingException;
 }

@@ -13,6 +13,11 @@ spring:
           max-idle: 8
           min-idle: 0
           max-wait: 100ms
+
+server:
+  port: 8080
+  address: 0.0.0.0
+
 cookie:
   secure: false
 base-url: http://localhost:5173
@@ -21,3 +26,5 @@ login:
     redirect-uri: ${base-url}/login/wait
   github:
     redirect-uri: ${base-url}/login/wait
+  qq:
+    redirect-uri: https://www.zxplog.cn/login/wait

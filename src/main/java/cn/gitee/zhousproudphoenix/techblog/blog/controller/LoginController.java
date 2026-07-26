@@ -6,10 +6,12 @@ import cn.gitee.zhousproudphoenix.techblog.blog.param.login.AdminLoginParam;
 import cn.gitee.zhousproudphoenix.techblog.blog.service.LoginService;
 import cn.gitee.zhousproudphoenix.techblog.blog.vo.UserVO;
 import cn.gitee.zhousproudphoenix.techblog.common.config.properties.GithubLoginInfoProperties;
+import cn.gitee.zhousproudphoenix.techblog.common.config.properties.QQLoginInfoProperties;
 import cn.gitee.zhousproudphoenix.techblog.common.constant.LoginConstant;
 import cn.gitee.zhousproudphoenix.techblog.common.result.Result;
 import cn.gitee.zhousproudphoenix.techblog.common.utils.CookieUtils;
 import cn.gitee.zhousproudphoenix.techblog.common.config.properties.GiteeLoginInfoProperties;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
@@ -17,6 +19,9 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import org.springframework.web.bind.annotation.*;
+
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 
 @RestController
 @RequestMapping("/api")
@@ -30,6 +35,9 @@ public class LoginController {
 
     @Autowired
     private GithubLoginInfoProperties githubLoginInfoProperties;
+
+    @Autowired
+    private QQLoginInfoProperties qqLoginInfoProperties;
 
     /**
      * 管理员用户登录
@@ -72,14 +80,13 @@ public class LoginController {
         UserBaseDTO user = loginService.giteeLogin(code);
         log.info("gitee用户登录成功，信息是：{}", user);
         // 封装用户信息，并返回前端
-        return Result.success(
-                UserVO.builder().
-                        nickname(user.getNickname()).
-                        avatar(user.getAvatar()).
-                        accessToken(user.getAccessToken()).
-                        role(user.getRole()).
-                        build()
-        );
+        UserVO userVO = UserVO.builder().
+                nickname(user.getNickname()).
+                avatar(user.getAvatar()).
+                accessToken(user.getAccessToken()).
+                role(user.getRole()).
+                build();
+        return Result.success(userVO);
     }
 
     /**
@@ -93,14 +100,33 @@ public class LoginController {
         UserBaseDTO user = loginService.githubLogin(code);
         log.info("github用户登录成功，信息是：{}", user);
         // 封装用户信息，并返回前端
-        return Result.success(
-                UserVO.builder().
-                        nickname(user.getNickname()).
-                        avatar(user.getAvatar()).
-                        accessToken(user.getAccessToken()).
-                        role(user.getRole()).
-                        build()
-        );
+        UserVO userVO = UserVO.builder().
+                nickname(user.getNickname()).
+                avatar(user.getAvatar()).
+                accessToken(user.getAccessToken()).
+                role(user.getRole()).
+                build();
+        return Result.success(userVO);
+    }
+
+    /**
+     * qq第三方登录
+     * @param code  qq给的token
+     * @return      用户基本信息
+     */
+    @PostMapping("/login/qq")
+    public Result<UserVO> qqLogin(@RequestParam String code) throws JsonProcessingException {
+        log.info("qq第三方登录");
+        UserBaseDTO user = loginService.qqLogin(code);
+        log.info("qq用户登录成功，信息是：{}", user);
+        // 封装用户信息，并返回前端
+        UserVO userVO = UserVO.builder().
+                nickname(user.getNickname()).
+                avatar(user.getAvatar()).
+                accessToken(user.getAccessToken()).
+                role(user.getRole()).
+                build();
+        return Result.success(userVO);
     }
 
     /**
@@ -155,9 +181,24 @@ public class LoginController {
         String githubUrl = githubLoginInfoProperties.getAuthorizeUrl() +
                 "redirect_url=" + githubLoginInfoProperties.getRedirectUri() +
                 "&client_id=" +  githubLoginInfoProperties.getClientId() +
-                "&state=github" +
-                "&prompt=consent";
+                "&prompt=consent" +
+                "&state=github";
         return Result.success(githubUrl);
+    }
+
+    /**
+     * 获取qq登录地址
+     * @return qq第三方登录地址
+     */
+    @GetMapping("/qq")
+    public Result<String> toQQLogin() {
+        log.info("跳转到qq登录");
+        String qqUrl = qqLoginInfoProperties.getAuthorizeUrl() +
+                "&client_id=" +  qqLoginInfoProperties.getClientId() +
+                "&redirect_uri=" + qqLoginInfoProperties.getRedirectUri() +
+                "&scope=get_user_info" +
+                "&state=qq";
+        return Result.success(qqUrl);
     }
 
     /**

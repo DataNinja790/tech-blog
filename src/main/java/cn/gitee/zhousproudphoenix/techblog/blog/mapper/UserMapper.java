@@ -49,7 +49,7 @@ public interface UserMapper {
      * @return -- 用户id
      */
     @Select("SELECT id FROM blog.users WHERE open_id=#{openId}")
-    Long selectByOpenId(Long openId);
+    Long selectByOpenId(String openId);
 
     /**
      * 批量查询用户基本信息

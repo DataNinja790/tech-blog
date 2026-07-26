@@ -1,5 +1,6 @@
 package cn.gitee.zhousproudphoenix.techblog.verification.service.impl;
 
+import cn.gitee.zhousproudphoenix.techblog.common.config.properties.ChallengeProperties;
 import cn.gitee.zhousproudphoenix.techblog.verification.dto.ChallengeDTO;
 import cn.gitee.zhousproudphoenix.techblog.verification.service.PoWChallengeService;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -18,6 +19,9 @@ public class PoWChallengeServiceImpl implements PoWChallengeService {
     @Autowired
     private StringRedisTemplate stringRedisTemplate;
 
+    @Autowired
+    private ChallengeProperties challengeProperties;
+
     /**
      * 下发题目
      * @return 题目
@@ -30,14 +34,15 @@ public class PoWChallengeServiceImpl implements PoWChallengeService {
         // 设置题目的生成时间，难度
         ChallengeDTO challengeDTO = new ChallengeDTO();
         challengeDTO.setSeed(seed);
-        challengeDTO.setDifficulty(16);
+        challengeDTO.setDifficulty(challengeProperties.getDifficulty());
         challengeDTO.setStartTime(System.currentTimeMillis());
+        challengeDTO.setCount(challengeProperties.getCount());
         // 将题目序列化为json并存入redis
         ObjectMapper mapper = new ObjectMapper();
         stringRedisTemplate.opsForValue().set(
-                "blog:challenge:" + seed,
+                challengeProperties.getPrefix() + seed,
                 mapper.writeValueAsString(challengeDTO),
-                600,
+                challengeProperties.getRedisTimeout(),
                 TimeUnit.MILLISECONDS);
         return challengeDTO;
     }
@@ -48,29 +53,37 @@ public class PoWChallengeServiceImpl implements PoWChallengeService {
      * @return      是否达标
      */
     @Override
-    public boolean validateSolution(String seed, int nonceX, int nonceY, Long tcpRtt) throws JsonProcessingException {
+    public boolean validateSolution(String seed, int[] nonceX, int[] nonceY, Long tcpRtt) throws JsonProcessingException {
         // 获取保存的题目信息
-        String challengeJson = stringRedisTemplate.opsForValue().get("blog:challenge:" + seed);
+        String challengeJson = stringRedisTemplate.opsForValue().get(challengeProperties.getPrefix() + seed);
         // 如果没有获取到说明这个题目是伪造的，直接拦截
         if (challengeJson == null) {
             return false;
         }
         // 删除redis中的题目，防止重放
-        stringRedisTemplate.delete("blog:challenge:" + seed);
+        stringRedisTemplate.delete(challengeProperties.getPrefix() + seed);
         // 还原回ChallengeDTO对象
         ObjectMapper mapper = new ObjectMapper();
         ChallengeDTO challengeDTO = mapper.readValue(challengeJson, ChallengeDTO.class);
         log.info("计算时间：{}", System.currentTimeMillis() - challengeDTO.getStartTime() - tcpRtt);
         // 判断是否超时
-        if (System.currentTimeMillis() - challengeDTO.getStartTime() - tcpRtt > 500) {
+        if (System.currentTimeMillis() - challengeDTO.getStartTime() - tcpRtt > challengeProperties.getValidTime()) {
+            return false;
+        }
+        if (nonceX.length != challengeProperties.getCount() || nonceX.length != nonceY.length) {
             return false;
         }
         // 校验答案是否正确
-        return checkSolution(challengeDTO.getSeed(), nonceX, nonceY, challengeDTO.getDifficulty());
+        for (int i = 0; i < nonceX.length; i++) {
+            if (!checkSolution(challengeDTO.getSeed(), nonceX[i], nonceY[i], challengeDTO.getDifficulty())) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**
-     * 计算答案是否正确
+     * 判断答案是否正确
      * @param seed          题目
      * @param nonceX        答案x
      * @param nonceY        答案y

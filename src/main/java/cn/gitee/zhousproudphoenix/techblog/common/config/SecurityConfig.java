@@ -11,6 +11,7 @@ import org.springframework.security.config.annotation.authentication.configurati
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
@@ -37,12 +38,12 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 // 禁用默认的 HTTP Basic 认证
-                .httpBasic(httpBasic -> httpBasic.disable())
+                .httpBasic(AbstractHttpConfigurer::disable)
                 // 禁用 CSRF（前后端分离项目必须）
-                .csrf(csrf -> csrf.disable())
+                .csrf(AbstractHttpConfigurer::disable)
                 // 禁用禁用匿名访问
-                .anonymous(anonymous -> anonymous.disable())
-                // 放行所有请求（开发阶段用）
+                .anonymous(AbstractHttpConfigurer::disable)
+                // 放行所有请求
                 .authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
                 // 添加Pow验证过滤器
                 .addFilterBefore(challengeVerificationFilter, UsernamePasswordAuthenticationFilter.class)

@@ -1,6 +1,6 @@
 spring:
   profiles:
-    active: prod
+    active: dev
     include: secret
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
@@ -39,3 +39,16 @@ cookie:
 audit:
   limit: 100
   prefix: blog:audit:count
+
+security:
+  pow:
+    challenge:
+      redis-timeout: 2000
+      valid-time: 1900
+      prefix: "blog:challenge:"
+      difficulty: 16
+      count: 3                    #答案数量
+
+cdn:
+  image:
+    url: "https://image.zxplog.cn/"

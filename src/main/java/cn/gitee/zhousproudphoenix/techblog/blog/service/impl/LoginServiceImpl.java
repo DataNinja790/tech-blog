@@ -6,8 +6,10 @@ import cn.gitee.zhousproudphoenix.techblog.blog.mapper.UserMapper;
 import cn.gitee.zhousproudphoenix.techblog.blog.service.LoginService;
 import cn.gitee.zhousproudphoenix.techblog.blog.service.LoginUserDetailsService;
 import cn.gitee.zhousproudphoenix.techblog.blog.service.TokenService;
+import cn.gitee.zhousproudphoenix.techblog.blog.service.UserService;
 import cn.gitee.zhousproudphoenix.techblog.common.config.properties.CookieProperties;
 import cn.gitee.zhousproudphoenix.techblog.common.config.properties.GithubLoginInfoProperties;
+import cn.gitee.zhousproudphoenix.techblog.common.config.properties.QQLoginInfoProperties;
 import cn.gitee.zhousproudphoenix.techblog.common.constant.LoginConstant;
 import cn.gitee.zhousproudphoenix.techblog.common.domain.entity.UserEntity;
 import cn.gitee.zhousproudphoenix.techblog.common.domain.gitee.GiteeTokenResponse;
@@ -15,11 +17,16 @@ import cn.gitee.zhousproudphoenix.techblog.common.domain.gitee.GiteeUserInfo;
 import cn.gitee.zhousproudphoenix.techblog.common.config.properties.GiteeLoginInfoProperties;
 import cn.gitee.zhousproudphoenix.techblog.common.domain.github.GithubTokenResponse;
 import cn.gitee.zhousproudphoenix.techblog.common.domain.github.GithubUserInfo;
+import cn.gitee.zhousproudphoenix.techblog.common.domain.qq.QQTokenResponse;
+import cn.gitee.zhousproudphoenix.techblog.common.domain.qq.QQUserInfo;
 import cn.gitee.zhousproudphoenix.techblog.common.domain.security.LoginUserDetails;
 import cn.gitee.zhousproudphoenix.techblog.common.utils.CookieUtils;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.aop.framework.AopContext;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -37,18 +44,23 @@ import org.springframework.web.client.RestClient;
 import java.net.InetSocketAddress;
 import java.net.Proxy;
 import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.Map;
 
 @Slf4j
 @Service
 public class LoginServiceImpl implements LoginService {
     @Autowired
-    private UserMapper userMapper;
-
-    @Autowired
     private LoginUserDetailsService loginUserDetailsService;
 
     @Autowired
     private TokenService tokenService;
+
+    @Autowired
+    private UserService userService;
+
+    @Autowired
+    private UserMapper userMapper;
 
     @Autowired
     private AuthenticationManager authenticationManager;
@@ -60,6 +72,9 @@ public class LoginServiceImpl implements LoginService {
     private GithubLoginInfoProperties githubLoginInfoProperties;
 
     @Autowired
+    private QQLoginInfoProperties qqLoginInfoProperties;
+
+    @Autowired
     private CookieProperties cookieProperties;
 
     private final RestClient restClient;
@@ -68,12 +83,15 @@ public class LoginServiceImpl implements LoginService {
 
     /**
      * 构造器
-     * @param restClientBuilder
+     * @param restClientBuilder 发包的构造器
      */
     public LoginServiceImpl(RestClient.Builder restClientBuilder) {
+        // 初始化restClient
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
         // 设置连接超时 (毫秒)
         factory.setConnectTimeout(5000);
+
+
         // 设置读取超时 (毫秒)
         factory.setReadTimeout(10000);
         this.restClient = restClientBuilder
@@ -95,37 +113,8 @@ public class LoginServiceImpl implements LoginService {
     }
 
     /**
-     * 根据refreshToken刷新accessToken
-     * @param refreshToken
-     * @return
-     */
-    @Override
-    public UserBaseDTO refreshAccessToken(String refreshToken) {
-        // 验证刷新refreshToken是否合法，如果不合法，抛出登录失效异常
-        Long userId = tokenService.getUserIdByRefreshToken(refreshToken);
-        if (userId == null) {
-            throw new AuthenticationCredentialsNotFoundException(LoginConstant.LOGIN_EXPIRED);
-        }
-        // 删除旧的accessToken和refreshToken
-        tokenService.deleteRefreshTokenByUserId(userId);
-        tokenService.deleteAccessTokenByUserId(userId);
-        // 生成新的accessToken
-        String accessToken = tokenService.createAccessToken(userId);
-        log.info("刷新accessToken成功：{}", accessToken);
-        // 根据用户id获取用户信息
-        LoginUserDetails loginUserDetails = (LoginUserDetails) loginUserDetailsService.loadUserById(userId);
-        // 封装信息并返回
-        return UserBaseDTO.builder().
-                nickname(loginUserDetails.getNickname()).
-                avatar(loginUserDetails.getAvatar()).
-                role(loginUserDetails.getRole()).
-                accessToken(accessToken).
-                build();
-    }
-
-    /**
      * 管理员登录
-     * @param adminLoginDTO
+     * @param adminLoginDTO 管理员登录信息
      * @return 昵称，头像，权限
      */
     @Override
@@ -160,7 +149,6 @@ public class LoginServiceImpl implements LoginService {
      * @param code  gitee给的token
      * @return      用户基本信息
      */
-    @Transactional(rollbackFor = Exception.class)
     @Override
     public UserBaseDTO giteeLogin(String code) {
         // 根据code请求gitee获取用户accessToken
@@ -183,36 +171,10 @@ public class LoginServiceImpl implements LoginService {
                 .retrieve()
                 .body(GiteeUserInfo.class);
         log.info("giteeUserInfo: {}", giteeUserInfo);
-        // 尝试获取当前用户的id，判断当前用户是否登录过
-        Long userId = null;
-        if (giteeUserInfo != null) {
-            userId = userMapper.selectByOpenId(giteeUserInfo.getId());
-        }
-        UserEntity userEntity = new UserEntity();
-        // 用户昵称
-        userEntity.setNickname(giteeUserInfo.getName());
-        // 用户头像
-        userEntity.setAvatar(giteeUserInfo.getAvatarUrl());
-        // 登录时间
-        userEntity.setLastLoginTime(LocalDateTime.now());
-        if (userId == null) {
-            // 登录类型
-            userEntity.setLoginType(LoginConstant.LOGIN_TYPE_GITEE);
-            // 用户权限
-            userEntity.setRole(LoginConstant.ROLE_USER);
-            // 第三方登录的openId
-            userEntity.setOpenId(giteeUserInfo.getId());
-            log.info("插入新的gitee登录用户，用户信息是：{}", userEntity);
-            // 当前用户是第一次登录，记录当前用户信息
-            userMapper.insertUser(userEntity);
-            userId = userEntity.getId();
-        }
-        else {
-            // 更新当前用户信息
-            log.info("登录过的gitee用户，用户信息是：{}", userEntity);
-            userEntity.setId(userId);
-            userMapper.updateUser(userEntity);
-        }
+        Long userId = userService.saveUserInfo(giteeUserInfo.getId().toString(),
+                giteeUserInfo.getName(),
+                giteeUserInfo.getAvatarUrl(),
+                LoginConstant.LOGIN_TYPE_GITEE);
         // 生成accessToken
         String accessToken = tokenService.createAccessToken(userId);
         // 封装用户信息并返回
@@ -258,36 +220,10 @@ public class LoginServiceImpl implements LoginService {
                 .retrieve()
                 .body(GithubUserInfo.class);
         log.info("githubUserInfo: {}", githubUserInfo);
-        // 尝试获取当前用户的id，判断当前用户是否登录过
-        Long userId = null;
-        if (githubUserInfo != null) {
-            userId = userMapper.selectByOpenId(githubUserInfo.getId());
-        }
-        UserEntity userEntity = new UserEntity();
-        // 用户昵称
-        userEntity.setNickname(githubUserInfo.getName() == null ? githubUserInfo.getLogin() : githubUserInfo.getName());
-        // 用户头像
-        userEntity.setAvatar(githubUserInfo.getAvatarUrl());
-        // 登录时间
-        userEntity.setLastLoginTime(LocalDateTime.now());
-        if (userId == null) {
-            // 登录类型
-            userEntity.setLoginType(LoginConstant.LOGIN_TYPE_GITHUB);
-            // 用户权限
-            userEntity.setRole(LoginConstant.ROLE_USER);
-            // 第三方登录的openId
-            userEntity.setOpenId(githubUserInfo.getId());
-            log.info("插入新的github登录用户，用户信息是：{}", userEntity);
-            // 当前用户是第一次登录，记录当前用户信息
-            userMapper.insertUser(userEntity);
-            userId = userEntity.getId();
-        }
-        else {
-            // 更新当前用户信息
-            log.info("登录过的github用户，用户信息是：{}", userEntity);
-            userEntity.setId(userId);
-            userMapper.updateUser(userEntity);
-        }
+        Long userId = userService.saveUserInfo(githubUserInfo.getId().toString(),
+                githubUserInfo.getName(),
+                githubUserInfo.getAvatarUrl(),
+                LoginConstant.LOGIN_TYPE_GITHUB);
         // 生成accessToken
         String accessToken = tokenService.createAccessToken(userId);
         // 封装用户信息并返回
@@ -297,6 +233,120 @@ public class LoginServiceImpl implements LoginService {
                 .role(LoginConstant.ROLE_USER)
                 .accessToken(accessToken)
                 .build();
+    }
+
+    /**
+     * qq第三方登录
+     * @param code  qq给的token
+     * @return      用户基本信息
+     */
+    @Override
+    public UserBaseDTO qqLogin(String code) throws JsonProcessingException {
+        String tokenUrl = qqLoginInfoProperties.getTokenUrl();
+        // 构造body参数
+        MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
+        params.add("client_id", qqLoginInfoProperties.getClientId());
+        params.add("client_secret", qqLoginInfoProperties.getClientSecret());
+        params.add("redirect_uri", qqLoginInfoProperties.getRedirectUri());
+        params.add("code", code);
+        params.add("grant_type", "authorization_code");
+        String rawResp = restClient.post()
+                .uri(tokenUrl)
+                .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                .body(params)
+                .retrieve()
+                .body(String.class);
+        log.info("QQ换取token原始响应：{}", rawResp);
+        Map<String, String> dataMap = new HashMap<>();
+        String[] pairs = null;
+        if (rawResp != null) {
+            pairs = rawResp.split("&");
+        }
+        if (pairs != null) {
+            for (String pair : pairs) {
+                String[] kv = pair.split("=", 2);
+                if (kv.length >= 2) {
+                    dataMap.put(kv[0], kv[1]);
+                }
+            }
+        }
+        ObjectMapper objectMapper = new ObjectMapper();
+        QQTokenResponse tokenResponse = objectMapper.convertValue(dataMap, QQTokenResponse.class);
+        log.info("tokenResponse: {}", tokenResponse);
+        String qqAccessToken = null;
+        if (tokenResponse != null) {
+            qqAccessToken = tokenResponse.getAccessToken();
+        }
+        log.info("accessToken: {}", qqAccessToken);
+        String openIdUrl = qqLoginInfoProperties.getOpenIdUrl();
+        params.clear();
+        if (tokenResponse != null) {
+            params.add("access_token", tokenResponse.getAccessToken());
+        }
+        params.add("fmt", "json");
+        String openIdStr = restClient.post()
+                .uri(openIdUrl)
+                .header(HttpHeaders.ACCEPT, MediaType.APPLICATION_JSON_VALUE)
+                .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                .body(params)
+                .retrieve()
+                .body(String.class);
+        QQUserInfo qqUserInfo = objectMapper.readValue(openIdStr, QQUserInfo.class);
+        String openId = qqUserInfo.getOpenid();
+        log.info("openIdStr: {}", qqUserInfo.getOpenid());
+        String userInfoUrl = qqLoginInfoProperties.getUserInfoUrl()
+                + "?access_token=" + qqAccessToken
+                + "&oauth_consumer_key=" + qqLoginInfoProperties.getClientId()
+                + "&openid=" + qqUserInfo.getOpenid();
+        String qqUserInfoStr = restClient.get()
+                .uri(userInfoUrl)
+                .retrieve()
+                .body(String.class);
+        log.info("qqUserInfoStr: {}", qqUserInfoStr);
+        qqUserInfo = objectMapper.readValue(qqUserInfoStr, QQUserInfo.class);
+        log.info("qqUserInfo: {}", qqUserInfo);
+        Long userId = userService.saveUserInfo(openId,
+                qqUserInfo.getNickname(),
+                qqUserInfo.getFigureurl_qq(),
+                LoginConstant.LOGIN_TYPE_QQ);
+        // 生成accessToken
+        String accessToken = tokenService.createAccessToken(userId);
+        // 封装用户信息并返回
+        return UserBaseDTO.builder()
+                .nickname(qqUserInfo.getNickname())
+                .avatar(qqUserInfo.getFigureurl_qq())
+                .role(LoginConstant.ROLE_USER)
+                .accessToken(accessToken)
+                .build();
+    }
+
+    /**
+     * 根据refreshToken刷新accessToken
+     * @param refreshToken  刷新用的token
+     * @return              有新accessToken的用户信息
+     */
+    @Override
+    public UserBaseDTO refreshAccessToken(String refreshToken) {
+        // 验证刷新refreshToken是否合法，如果不合法，抛出登录失效异常
+        Long userId = tokenService.getUserIdByRefreshToken(refreshToken);
+        if (userId == null) {
+            throw new AuthenticationCredentialsNotFoundException(LoginConstant.LOGIN_EXPIRED);
+        }
+        // 删除旧的accessToken和refreshToken
+        tokenService.deleteRefreshTokenByUserId(userId);
+        tokenService.deleteAccessTokenByUserId(userId);
+        // 生成新的accessToken
+        String accessToken = tokenService.createAccessToken(userId);
+        log.info("刷新accessToken成功：{}", accessToken);
+        // 根据用户id获取用户信息
+        LoginUserDetails loginUserDetails = (LoginUserDetails) loginUserDetailsService.loadUserById(userId);
+        // 封装信息并返回
+        return UserBaseDTO.builder().
+                nickname(loginUserDetails.getNickname()).
+                avatar(loginUserDetails.getAvatar()).
+                role(loginUserDetails.getRole()).
+                accessToken(accessToken).
+                build();
     }
 
     /**
