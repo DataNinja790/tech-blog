@@ -14,8 +14,7 @@ public class FileUtils {
         LocalDate nowData = LocalDate.now();
         return nowData.getYear() + PATH_SEPARATOR +
                 nowData.getMonthValue() + PATH_SEPARATOR +
-                nowData.getDayOfMonth() + PATH_SEPARATOR +
-                UUID.randomUUID().toString().replace("-", "");
+                nowData.getDayOfMonth() + PATH_SEPARATOR;
     }
 
 }

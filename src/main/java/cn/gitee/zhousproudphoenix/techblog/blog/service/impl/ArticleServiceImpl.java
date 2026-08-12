@@ -38,7 +38,7 @@ public class ArticleServiceImpl implements ArticleService {
 
     /**
      * 保存文章
-     * @param articleDTO
+     * @param articleDTO 文章详情
      * @return 文章id
      */
     @Override
@@ -73,7 +73,7 @@ public class ArticleServiceImpl implements ArticleService {
 
     /**
      * 发布文章
-     * @param articleDTO
+     * @param articleDTO 文章详情
      */
     @Transactional(rollbackFor = Exception.class)
     @Override
@@ -115,7 +115,7 @@ public class ArticleServiceImpl implements ArticleService {
 
     /**
      * 根据文章id删除文章
-     * @param id
+     * @param id 文章id
      */
     @Transactional(rollbackFor = Exception.class)
     @Override
@@ -142,8 +142,8 @@ public class ArticleServiceImpl implements ArticleService {
 
     /**
      * 编辑已发布的文章，核心是生成已发布文章的副本，返回副本id
-     * @param id
-     * @return
+     * @param id 文章id
+     * @return 文章副本id
      */
     @Transactional(rollbackFor = Exception.class)
     @Override
@@ -172,7 +172,7 @@ public class ArticleServiceImpl implements ArticleService {
 
     /**
      * 查询文章内容
-     * @param id -- 文章id
+     * @param id 文章id
      * @return 标题，文章内容
      */
     @Override
@@ -186,8 +186,8 @@ public class ArticleServiceImpl implements ArticleService {
 
     /**
      * 分页查询文章，条件：标题，标签
-     * @param articlePageQuery -- 文章查询条件对象
-     * @return -- 文章DTO对象列表
+     * @param articlePageQuery 文章查询条件对象
+     * @return 文章DTO对象列表
      */
     @Override
     public List<ArticleDTO> pageList(ArticlePageQuery articlePageQuery) {
@@ -201,10 +201,7 @@ public class ArticleServiceImpl implements ArticleService {
         log.info("原始Page：{}", articleEntityList);
         // 转换成articleDTO类型
         List<ArticleDTO> articleDTOList =  articleEntityList.stream()
-                .map(articleEntity -> {
-                        ArticleDTO articleDTO = new ArticleDTO(articleEntity);
-                        return articleDTO;
-                })
+                .map(ArticleDTO::new)
                 .toList();
         // 要手动重新设置一个Page，外部才可以用这个对象转成Page对象
         Page<ArticleDTO> articleDTOPage = new Page<>();
@@ -217,7 +214,7 @@ public class ArticleServiceImpl implements ArticleService {
 
     /**
      * 获取最近发布的5篇文章
-     * @return
+     * @return 文章简介
      */
     @Override
     public List<ArticleDTO> getTop5ArticleList() {

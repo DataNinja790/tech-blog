@@ -47,21 +47,11 @@ public class MarkdownUtils {
         // 正则匹配Markdown图片语法
         Pattern pattern = Pattern.compile("!\\[.*?\\]\\((.*?)\\)");
         Matcher matcher = pattern.matcher(markdown);
-
+        // 先判断是否匹配到
         if (matcher.find()) {
-            String imgUrl = matcher.group(1);
-            // 处理相对路径
-            if (!imgUrl.startsWith(staticaliyunOssbaseUrl)) {
-                if (!staticaliyunOssbaseUrl.endsWith("/")) {
-                    staticaliyunOssbaseUrl += "/";
-                }
-                if (imgUrl.startsWith("./")) {
-                    imgUrl = imgUrl.substring(2);
-                }
-                return staticaliyunOssbaseUrl + imgUrl;
-            }
-            return imgUrl;
+            return matcher.group(1);
         }
+        // 没有图片返回null，上层做好null兼容
         return null;
     }
 }
