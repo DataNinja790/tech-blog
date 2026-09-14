@@ -1,5 +1,6 @@
 package cn.gitee.zhousproudphoenix.techblog.blog.vo;
 
+import cn.gitee.zhousproudphoenix.techblog.blog.dto.ArticleDTO;
 import lombok.Data;
 
 import java.time.LocalDateTime;
@@ -24,6 +25,18 @@ public class ArticlePageVO {
         private LocalDateTime publishedTime;    // 发布时间
 
         public Item() {}
+
+        public Item(ArticleDTO articleDTO) {
+            this.id = articleDTO.getId();
+            this.title = articleDTO.getTitle();
+            this.summary = articleDTO.getSummary();
+            this.cover = articleDTO.getCover();
+            this.viewCount = articleDTO.getViewCount();
+            this.likeCount = articleDTO.getLikeCount();
+            this.commentCount = articleDTO.getCommentCount();
+            this.collectCount = articleDTO.getCollectCount();
+            this.publishedTime = articleDTO.getPublishedTime();
+        }
     }
 
     private Long total;             // 总条数

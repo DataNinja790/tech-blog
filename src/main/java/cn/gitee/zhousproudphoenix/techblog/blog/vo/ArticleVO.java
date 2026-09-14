@@ -1,5 +1,6 @@
 package cn.gitee.zhousproudphoenix.techblog.blog.vo;
 
+import cn.gitee.zhousproudphoenix.techblog.blog.dto.ArticleDTO;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 
@@ -18,4 +19,17 @@ public class ArticleVO {
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
     private LocalDateTime publishedTime;                                // 发布时间
     private List<TagVO> tags;                                           // 标签列表
+
+    public ArticleVO() {}
+
+    public ArticleVO(ArticleDTO articleDTO) {
+        this.id = articleDTO.getId();
+        this.title = articleDTO.getTitle();
+        this.content = articleDTO.getContent();
+        this.originalId = articleDTO.getOriginalId();
+        this.viewCount = articleDTO.getViewCount();
+        this.likeCount = articleDTO.getLikeCount();
+        this.collectCount = articleDTO.getCollectCount();
+        this.publishedTime = articleDTO.getPublishedTime();
+    }
 }

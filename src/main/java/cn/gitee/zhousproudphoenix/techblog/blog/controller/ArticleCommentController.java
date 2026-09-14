@@ -71,10 +71,6 @@ public class ArticleCommentController {
                 expireSeconds)) {
             throw new BusinessException("抱歉啦，本站每日发言有上限，欢迎明天再来评论！感谢支持！");
         }
-        // 判断是否到上限
-        if (auditRedisRepository.checkAndIncrAuditCount("blog:audit:aliyun:count", 1, 500000000)) {
-            throw new BusinessException("抱歉啦，本站每日发言有上限，欢迎明天再来评论！感谢支持！");
-        }
         // 判断评论是否合格
         if (TextViolationCheckerUtils.isViolated(articleCommentParam.getCommentContent())) {
             throw new BusinessException("检测到评论有敏感字段，请文明发言");

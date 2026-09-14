@@ -52,4 +52,11 @@ public interface ArticleService {
      * @return
      */
     List<ArticleDTO> getTop5ArticleList();
+
+    /**
+     * 根据文章id列表批量查询文章简介
+     * @param articleIds 文章id列表
+     * @return 文章简介列表
+     */
+    List<ArticleDTO> listArticleBriefByIds(List<Long> articleIds);
 }

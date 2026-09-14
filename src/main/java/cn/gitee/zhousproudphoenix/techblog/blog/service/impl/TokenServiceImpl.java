@@ -57,7 +57,7 @@ public class TokenServiceImpl implements TokenService {
         // 将token和用户id绑定
         String tokenToUserIdKey = accessTokenProperties.getTokenToIdPrefix() + accessToken;
         String userIdToTokenKey = accessTokenProperties.getIdToTokenPrefix() + userId;
-        Long expire = refreshTokenProperties.getExpire();
+        Long expire = accessTokenProperties.getExpire();
         tokenToUserIdredisTemplate.opsForValue().set(tokenToUserIdKey, userId, expire, TimeUnit.MINUTES);
         userIdToTokenRedisTemplate.opsForValue().set(userIdToTokenKey, accessToken, expire, TimeUnit.MINUTES);
         return accessToken;

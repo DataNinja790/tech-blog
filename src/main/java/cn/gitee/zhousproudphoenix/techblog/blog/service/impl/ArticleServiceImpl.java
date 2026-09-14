@@ -221,4 +221,19 @@ public class ArticleServiceImpl implements ArticleService {
         List<ArticleEntity> articleEntityList = articleMapper.selectArticleTop5OrderByPublishTimeDesc();
         return articleEntityList.stream().map(ArticleDTO::new).toList();
     }
+
+    /**
+     * 根据文章id列表批量查询文章简介
+     * @param articleIds 文章id列表
+     * @return 文章简介列表
+     */
+    @Override
+    public List<ArticleDTO> listArticleBriefByIds(List<Long> articleIds) {
+        if (articleIds == null || articleIds.isEmpty()) {
+            log.info("listArticleBriefByIds，id列表为空，直接返回空集合");
+            return new ArrayList<>();
+        }
+        List<ArticleEntity> articleEntityList = articleMapper.selectArticleBriefListByIds(articleIds);
+        return articleEntityList.stream().map(ArticleDTO::new).toList();
+    }
 }

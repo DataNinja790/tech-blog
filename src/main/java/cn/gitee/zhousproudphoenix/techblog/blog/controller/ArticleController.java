@@ -12,6 +12,7 @@ import cn.gitee.zhousproudphoenix.techblog.blog.vo.ArticlePageVO;
 import cn.gitee.zhousproudphoenix.techblog.blog.vo.ArticleVO;
 import cn.gitee.zhousproudphoenix.techblog.blog.vo.TagVO;
 import cn.gitee.zhousproudphoenix.techblog.common.constant.ArticleConstant;
+import cn.gitee.zhousproudphoenix.techblog.common.domain.security.LoginUserDetails;
 import cn.gitee.zhousproudphoenix.techblog.common.result.Result;
 import cn.gitee.zhousproudphoenix.techblog.common.domain.entity.ArticleEntity;
 import com.github.pagehelper.Page;
@@ -19,6 +20,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 import java.util.ArrayList;
 import java.util.List;
@@ -42,7 +44,7 @@ public class ArticleController {
 
     /**
      * 保存文章
-     * @param articleDetailParam
+     * @param articleDetailParam 文章查询参数
      * @return 文章id
      */
     @PreAuthorize("hasRole(T(cn.gitee.zhousproudphoenix.techblog.common.constant.LoginConstant).ROLE_ADMIN)")
@@ -58,12 +60,12 @@ public class ArticleController {
 
     /**
      * 发布文章
-     * @param articleDetailParam
-     * @return
+     * @param articleDetailParam 文章查询参数
+     * @return 无
      */
     @PreAuthorize("hasRole(T(cn.gitee.zhousproudphoenix.techblog.common.constant.LoginConstant).ROLE_ADMIN)")
     @PostMapping("/publish")
-    public Result publishArticle(@RequestBody ArticleDetailParam articleDetailParam) {
+    public Result<Object> publishArticle(@RequestBody ArticleDetailParam articleDetailParam) {
         log.info("发布文章：{}", articleDetailParam);
         ArticleDTO articleDTO = new ArticleDTO();
         BeanUtils.copyProperties(articleDetailParam, articleDTO);
@@ -184,5 +186,28 @@ public class ArticleController {
             return articleVO;
         }).toList();
         return Result.success(articleVOList);
+    }
+
+    /**
+     * 获取当前用户的点赞或收藏的文章简介列表
+     * @param actionType 需要查询的操作
+     * @return 文章简介列表
+     */
+    @PreAuthorize("isAuthenticated()")
+    @GetMapping("/current/operated")
+    public Result<ArticlePageVO> listCurrentUserOperatedArticles(
+            @RequestParam(name = "actionType") Integer actionType
+    ) {
+        // 获取当前登录的用户id
+        LoginUserDetails loginUserDetails = (LoginUserDetails) SecurityContextHolder
+                .getContext()
+                .getAuthentication()
+                .getPrincipal();
+        Long userId = loginUserDetails.getId();
+        log.info("用户id为 {} 的用户要查询操作为 {} 的文章简介列表", userId, actionType);
+        List<Long> articleIdList = articleUserActionService.listUserLikedArticleIds(userId, actionType);
+        List<ArticleDTO> articleDTOList = articleService.listArticleBriefByIds(articleIdList);
+        List<ArticlePageVO.Item> articlePageVOItemList = articleDTOList.stream().map(ArticlePageVO.Item::new).toList();
+        return Result.success(new ArticlePageVO(articlePageVOItemList, -1));
     }
 }

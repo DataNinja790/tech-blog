@@ -70,4 +70,20 @@
                 update_time desc
              </if>
     </select>
+
+    <select id="selectArticleBriefListByIds"
+            resultType="cn.gitee.zhousproudphoenix.techblog.common.domain.entity.ArticleEntity">
+        select
+            id, title, summary, cover
+        from
+            articles
+        where
+            status = 1
+            <if test="articleIds != null and !articleIds.isEmpty()">
+                and id in
+                <foreach collection="articleIds" item="articleId" open="(" separator="," close=")">
+                    #{articleId}
+                </foreach>
+            </if>
+    </select>
 </mapper>

@@ -63,4 +63,11 @@ public interface ArticleMapper {
      */
     @Update("update articles set original_id = null where id = #{articleCopyId}")
     void updateArticleOriginalId(Long articleCopyId);
+
+    /**
+     * 获取指定文章id列表的文章简介
+     * @param articleIds 文章id列表
+     * @return 文章简介列表
+     */
+    List<ArticleEntity> selectArticleBriefListByIds(List<Long> articleIds);
 }

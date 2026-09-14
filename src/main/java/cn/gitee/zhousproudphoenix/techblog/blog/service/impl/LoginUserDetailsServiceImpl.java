@@ -34,18 +34,14 @@ public class LoginUserDetailsServiceImpl implements LoginUserDetailsService {
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         // 根据登录名查询用户信息
         UserAdminDTO user = userService.getUserByUsername(username);
-
         log.info("获取管理员信息：{}", user);
-
         if (user == null) {
             // 登录名错误
             throw new UsernameNotFoundException(username);
         }
-
         // 封装用户权限集合
         List<GrantedAuthority> authorities = new ArrayList<>();
         authorities.add(new SimpleGrantedAuthority(ROLE_PREFIX + user.getRole()));
-
         // 封装成UserDetails的实现类LoginUserDetails并返回
         return LoginUserDetails.builder().
                 // 用户id
@@ -75,11 +71,9 @@ public class LoginUserDetailsServiceImpl implements LoginUserDetailsService {
     public UserDetails loadUserById(Long id) throws UsernameNotFoundException {
         // 根据登录名查询用户信息
         UserBaseDTO user = userService.getUserById(id);
-
         // 封装用户权限集合
         List<GrantedAuthority> authorities = new ArrayList<>();
         authorities.add(new SimpleGrantedAuthority(ROLE_PREFIX + user.getRole()));
-
         // 封装成UserDetails的实现类LoginUserDetails并返回
         return LoginUserDetails.builder().
                 // 用户id
