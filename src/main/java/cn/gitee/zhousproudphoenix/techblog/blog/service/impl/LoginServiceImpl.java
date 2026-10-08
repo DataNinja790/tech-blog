@@ -11,7 +11,6 @@ import cn.gitee.zhousproudphoenix.techblog.common.config.properties.CookieProper
 import cn.gitee.zhousproudphoenix.techblog.common.config.properties.GithubLoginInfoProperties;
 import cn.gitee.zhousproudphoenix.techblog.common.config.properties.QQLoginInfoProperties;
 import cn.gitee.zhousproudphoenix.techblog.common.constant.LoginConstant;
-import cn.gitee.zhousproudphoenix.techblog.common.domain.entity.UserEntity;
 import cn.gitee.zhousproudphoenix.techblog.common.domain.gitee.GiteeTokenResponse;
 import cn.gitee.zhousproudphoenix.techblog.common.domain.gitee.GiteeUserInfo;
 import cn.gitee.zhousproudphoenix.techblog.common.config.properties.GiteeLoginInfoProperties;
@@ -26,7 +25,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.aop.framework.AopContext;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -36,14 +34,12 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestClient;
 
 import java.net.InetSocketAddress;
 import java.net.Proxy;
-import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
 

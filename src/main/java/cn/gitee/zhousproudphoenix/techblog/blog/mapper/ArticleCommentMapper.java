@@ -63,7 +63,6 @@ public interface ArticleCommentMapper {
     /**
      * 根据父评论id删除子评论
      * @param fatherCommentId -- 父评论id
-     * @return -- 被删除的评论数
      */
     @Delete("delete from article_comments where reply_comment_id = #{fatherCommentId}")
     void deleteByFatherCommentId(Long fatherCommentId);
@@ -82,4 +81,12 @@ public interface ArticleCommentMapper {
      */
     @MapKey("articleId")
     List<Map<String, Object>> countByArticleIds(List<Long> articleIds);
+
+    /**
+     * 根据用户id查询文章id
+     * @param userId 用户id
+     * @return 文章id列表
+     */
+    @Select("SELECT DISTINCT article_id FROM article_comments WHERE user_id = #{userId}")
+    List<Long> selectByUserId(Long userId);
 }

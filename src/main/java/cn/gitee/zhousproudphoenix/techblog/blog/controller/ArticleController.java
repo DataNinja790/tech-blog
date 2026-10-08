@@ -75,12 +75,12 @@ public class ArticleController {
 
     /**
      * 根据文章id删除文章
-     * @param id
-     * @return
+     * @param id 文章id
+     * @return 无
      */
     @PreAuthorize("hasRole(T(cn.gitee.zhousproudphoenix.techblog.common.constant.LoginConstant).ROLE_ADMIN)")
     @DeleteMapping("/{id}")
-    public Result deleteArticle(@PathVariable Long id) {
+    public Result<Object> deleteArticle(@PathVariable Long id) {
         log.info("删除文章：{}", id);
         articleService.deleteArticle(id);
         return Result.success();
@@ -88,8 +88,8 @@ public class ArticleController {
 
     /**
      * 编辑已发布的文章，核心是生成已发布文章的副本，返回副本id
-     * @param id
-     * @return
+     * @param id 文章id
+     * @return 文章的副本id
      */
     @PreAuthorize("hasRole(T(cn.gitee.zhousproudphoenix.techblog.common.constant.LoginConstant).ROLE_ADMIN)")
     @PostMapping("/generate/{id}")
@@ -100,7 +100,7 @@ public class ArticleController {
 
     /**
      * 查询文章内容
-     * @param id
+     * @param id 文章id
      * @return 标题，文章内容
      */
     @GetMapping("/detail/{id}")
@@ -128,8 +128,8 @@ public class ArticleController {
 
     /**
      * 分页查询文章，条件：标题，标签，是否发布
-     * @param articlePageQuery
-     * @return
+     * @param articlePageQuery 文章查询条件
+     * @return 文章列表
      */
     @GetMapping("/list")
     public Result<ArticlePageVO> pageList(ArticlePageQuery articlePageQuery) {
@@ -174,7 +174,7 @@ public class ArticleController {
 
     /**
      * 获取最近发布的5篇文章
-     * @return
+     * @return 文章列表
      */
     @GetMapping("/Top5")
     public Result<List<ArticleVO>> getTop5ArticleList() {
@@ -186,28 +186,5 @@ public class ArticleController {
             return articleVO;
         }).toList();
         return Result.success(articleVOList);
-    }
-
-    /**
-     * 获取当前用户的点赞或收藏的文章简介列表
-     * @param actionType 需要查询的操作
-     * @return 文章简介列表
-     */
-    @PreAuthorize("isAuthenticated()")
-    @GetMapping("/current/operated")
-    public Result<ArticlePageVO> listCurrentUserOperatedArticles(
-            @RequestParam(name = "actionType") Integer actionType
-    ) {
-        // 获取当前登录的用户id
-        LoginUserDetails loginUserDetails = (LoginUserDetails) SecurityContextHolder
-                .getContext()
-                .getAuthentication()
-                .getPrincipal();
-        Long userId = loginUserDetails.getId();
-        log.info("用户id为 {} 的用户要查询操作为 {} 的文章简介列表", userId, actionType);
-        List<Long> articleIdList = articleUserActionService.listUserLikedArticleIds(userId, actionType);
-        List<ArticleDTO> articleDTOList = articleService.listArticleBriefByIds(articleIdList);
-        List<ArticlePageVO.Item> articlePageVOItemList = articleDTOList.stream().map(ArticlePageVO.Item::new).toList();
-        return Result.success(new ArticlePageVO(articlePageVOItemList, -1));
     }
 }

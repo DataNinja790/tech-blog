@@ -25,8 +25,8 @@ public class SecurityConfig {
     @Autowired
     private TokenAuthenticationFilter tokenAuthenticationFilter;
 
-//    @Autowired
-//    private ChallengeVerificationFilter challengeVerificationFilter;
+    @Autowired
+    private ChallengeVerificationFilter challengeVerificationFilter;
 
     /**
      * 核心配置
@@ -46,7 +46,7 @@ public class SecurityConfig {
                 // 放行所有请求
                 .authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
                 // 添加Pow验证过滤器
-                //.addFilterBefore(challengeVerificationFilter, UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(challengeVerificationFilter, UsernamePasswordAuthenticationFilter.class)
                 // 添加token过滤器
                 .addFilterBefore(tokenAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();
