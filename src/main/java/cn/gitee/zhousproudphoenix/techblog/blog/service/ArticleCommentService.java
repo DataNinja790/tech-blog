@@ -2,6 +2,7 @@ package cn.gitee.zhousproudphoenix.techblog.blog.service;
 
 import cn.gitee.zhousproudphoenix.techblog.blog.dto.ArticleCommentDTO;
 import cn.gitee.zhousproudphoenix.techblog.blog.dto.ArticleCommentUpdateDTO;
+import org.apache.ibatis.annotations.MapKey;
 
 import java.util.List;
 import java.util.Map;
@@ -9,36 +10,35 @@ import java.util.Map;
 public interface ArticleCommentService {
     /**
      * 文章评论
-     * @param articleCommentDTO 文章评论DTO
-     * @return 评论id
+     * @param articleCommentDTO
+     * @return
      */
     Long comment(ArticleCommentDTO articleCommentDTO);
 
     /**
      * 用户修改评论内容
-     * @param articleCommentUpdateDTO 文章评论DTO
+     * @param articleCommentUpdateDTO
      */
     void updateComment(ArticleCommentUpdateDTO articleCommentUpdateDTO);
 
     /**
      * 用户删除评论
-     * @param id 文章id
-     * @param userId 用户id
+     * @param id
+     * @param userId
      */
     void deleteComment(Long id, Long userId);
 
     /**
      * 获取所有父评论
-     * @param articleId 文章id
-     * @return 父评论id列表
+     * @return
      */
     List<ArticleCommentDTO> listFatherComments(Long articleId);
 
     /**
      * 查询指定父评论下的子评论
-     * @param articleId 文章id
-     * @param fatherCommentIds 父评论id列表
-     * @return 键为父评论id，值为子评论详情的哈希表
+     * @param articleId
+     * @param fatherCommentIds
+     * @return
      */
     Map<Long, List<ArticleCommentDTO>> listChildComments(Long articleId, List<Long> fatherCommentIds);
 
@@ -51,15 +51,8 @@ public interface ArticleCommentService {
 
     /**
      * 获取指定文章下指定用户的评论列表
-     * @param articleId 文章id
-     * @param userId 用户id
+     * @param articleId
+     * @param userId
      */
     List<Long> listCommentByArticleIdUserId(Long articleId, Long userId);
-
-    /**
-     * 根据用户id查询用户评论过的文章id列表
-     * @param userId 用户id
-     * @return 文章id列表
-     */
-    List<Long> listCommentByUserId(Long userId);
 }

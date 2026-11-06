@@ -181,14 +181,4 @@ public class ArticleCommentServiceImpl implements ArticleCommentService {
     public List<Long> listCommentByArticleIdUserId(Long articleId, Long userId) {
         return articleCommentMapper.selectByArticleIdAndUserId(articleId, userId);
     }
-
-    /**
-     * 根据用户id查询用户评论过的文章id列表
-     * @param userId 用户id
-     * @return 文章id列表
-     */
-    @Override
-    public List<Long> listCommentByUserId(Long userId) {
-        return articleCommentMapper.selectByUserId(userId);
-    }
 }
